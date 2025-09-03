@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Chat App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Authentication Screen -->
+        <div id="authScreen" class="screen">
+            <div class="auth-container">
+                <h1>Private Chat App</h1>
+                <form id="authForm">
+                    <input type="text" id="usernameInput" placeholder="Enter your username" required>
+                    <button type="submit">Enter Chat</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Room Selection Screen -->
+        <div id="roomScreen" class="screen hidden">
+            <div class="room-container">
+                <h2>Join a Private Room</h2>
+                <form id="roomForm">
+                    <input type="text" id="roomIdInput" placeholder="Room ID" required>
+                    <input type="password" id="roomPasswordInput" placeholder="Room Password" required>
+                    <button type="submit">Join Room</button>
+                </form>
+                <p class="room-info">Create a new room by entering a unique Room ID and password, or join an existing room with the correct credentials.</p>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chatScreen" class="screen hidden">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3 id="roomTitle">Private Room</h3>
+                    <div class="chat-controls">
+                        <span id="userCount">0 users</span>
+                        <button id="leaveRoomBtn">Leave Room</button>
+                    </div>
+                </div>
+                
+                <div id="messagesContainer">
+                    <div id="messages"></div>
+                </div>
+                
+                <div id="typingIndicator" class="typing-indicator hidden"></div>
+                
+                <div class="message-input-container">
+                    <form id="messageForm">
+                        <input type="text" id="messageInput" placeholder="Type your message..." autocomplete="off" required>
+                        <button type="submit">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status/Error Messages -->
+        <div id="statusMessage" class="status-message hidden"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
