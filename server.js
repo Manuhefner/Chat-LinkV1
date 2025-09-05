@@ -4,6 +4,8 @@ const socketIo = require('socket.io');
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
 const path = require('path');
+const speakeasy = require('speakeasy');
+const QRCode = require('qrcode');
 
 const app = express();
 const server = http.createServer(app);
@@ -22,6 +24,47 @@ app.use(express.static(path.join(__dirname, 'public')));
 const users = new Map();
 const rooms = new Map();
 
+// 2FA Configuration for specific users
+const twoFAUsers = ['HomeWrecker', 'Bedelaar'];
+const twoFASecrets = new Map();
+
+// Initialize 2FA secrets for required users
+twoFAUsers.forEach(username => {
+  if (!twoFASecrets.has(username)) {
+    const secret = speakeasy.generateSecret({
+      name: `PrivateChat (${username})`,
+      issuer: 'Private Chat App'
+    });
+    twoFASecrets.set(username, secret);
+    console.log(`2FA secret generated for ${username}`);
+  }
+});
+
+// API endpoint to get 2FA QR code for setup
+app.get('/api/2fa/setup/:username', async (req, res) => {
+  const username = req.params.username;
+  
+  if (!twoFAUsers.includes(username)) {
+    return res.status(404).json({ error: 'User not configured for 2FA' });
+  }
+
+  const secret = twoFASecrets.get(username);
+  if (!secret) {
+    return res.status(500).json({ error: '2FA secret not found' });
+  }
+
+  try {
+    const qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url);
+    res.json({
+      qrCode: qrCodeUrl,
+      manualEntryKey: secret.base32
+    });
+  } catch (error) {
+    console.error('Error generating QR code:', error);
+    res.status(500).json({ error: 'Failed to generate QR code' });
+  }
+});
+
 // Serve the main page
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -33,14 +76,43 @@ io.on('connection', (socket) => {
 
   // Handle user authentication
   socket.on('authenticate', (userData) => {
+    const username = userData.username;
+    
+    // Check if user requires 2FA
+    if (twoFAUsers.includes(username)) {
+      if (!userData.twoFAToken) {
+        socket.emit('require2FA', { username });
+        return;
+      }
+      
+      // Verify 2FA token
+      const secret = twoFASecrets.get(username);
+      if (!secret) {
+        socket.emit('error', '2FA configuration error');
+        return;
+      }
+      
+      const verified = speakeasy.totp.verify({
+        secret: secret.base32,
+        encoding: 'base32',
+        token: userData.twoFAToken,
+        window: 1
+      });
+      
+      if (!verified) {
+        socket.emit('error', 'Invalid 2FA code');
+        return;
+      }
+    }
+    
     const user = {
       id: socket.id,
-      username: userData.username,
+      username: username,
       room: null
     };
     users.set(socket.id, user);
-    socket.emit('authenticated', { userId: socket.id, username: userData.username });
-    console.log(`User ${userData.username} authenticated with ID: ${socket.id}`);
+    socket.emit('authenticated', { userId: socket.id, username: username });
+    console.log(`User ${username} authenticated with ID: ${socket.id}`);
   });
 
   // Handle joining a room

@@ -71,6 +71,107 @@ body {
     background: #5a6fd8;
 }
 
+/* 2FA Screen */
+.twofa-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    min-width: 400px;
+    text-align: center;
+}
+
+.twofa-container h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.twofa-info {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 1rem 0;
+    line-height: 1.4;
+}
+
+#qrCodeContainer {
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+#qrCodeImage {
+    max-width: 200px;
+    height: auto;
+}
+
+.manual-key {
+    font-size: 0.8rem;
+    color: #333;
+    background: #f1f3f4;
+    padding: 0.5rem;
+    border-radius: 5px;
+    margin: 1rem 0;
+    word-break: break-all;
+}
+
+.manual-key span {
+    font-family: monospace;
+    font-weight: bold;
+}
+
+#twoFAInput {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 1.2rem;
+    text-align: center;
+    letter-spacing: 0.2em;
+    font-family: monospace;
+}
+
+#twoFAForm button {
+    width: 100%;
+    padding: 0.75rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-bottom: 1rem;
+}
+
+#twoFAForm button:hover {
+    background: #5a6fd8;
+}
+
+.twofa-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-direction: column;
+}
+
+.twofa-actions button {
+    padding: 0.5rem;
+    background: transparent;
+    color: #667eea;
+    border: 1px solid #667eea;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.twofa-actions button:hover {
+    background: #667eea;
+    color: white;
+}
+
 /* Room Screen */
 .room-container {
     background: white;

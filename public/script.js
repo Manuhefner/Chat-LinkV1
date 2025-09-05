@@ -2,12 +2,21 @@ const socket = io();
 
 // DOM elements
 const authScreen = document.getElementById('authScreen');
+const twoFAScreen = document.getElementById('twoFAScreen');
 const roomScreen = document.getElementById('roomScreen');
 const chatScreen = document.getElementById('chatScreen');
 const statusMessage = document.getElementById('statusMessage');
 
 const authForm = document.getElementById('authForm');
 const usernameInput = document.getElementById('usernameInput');
+
+const twoFAForm = document.getElementById('twoFAForm');
+const twoFAInput = document.getElementById('twoFAInput');
+const qrSetup = document.getElementById('qrSetup');
+const qrCodeImage = document.getElementById('qrCodeImage');
+const manualKey = document.getElementById('manualKey');
+const showQRBtn = document.getElementById('showQRBtn');
+const backToAuthBtn = document.getElementById('backToAuthBtn');
 
 const roomForm = document.getElementById('roomForm');
 const roomIdInput = document.getElementById('roomIdInput');
@@ -26,6 +35,7 @@ let currentUser = null;
 let currentRoom = null;
 let typingTimeout = null;
 let isTyping = false;
+let pendingUsername = null;
 
 // Show status message
 function showStatus(message, isSuccess = false) {
@@ -41,6 +51,7 @@ function showStatus(message, isSuccess = false) {
 // Switch between screens
 function showScreen(screen) {
     authScreen.classList.add('hidden');
+    twoFAScreen.classList.add('hidden');
     roomScreen.classList.add('hidden');
     chatScreen.classList.add('hidden');
     screen.classList.remove('hidden');
@@ -56,6 +67,7 @@ authForm.addEventListener('submit', (e) => {
         return;
     }
     
+    pendingUsername = username;
     socket.emit('authenticate', { username });
 });
 
@@ -109,6 +121,56 @@ messageInput.addEventListener('input', () => {
     }, 1000);
 });
 
+// 2FA form submission
+twoFAForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const twoFAToken = twoFAInput.value.trim();
+    
+    if (twoFAToken.length !== 6 || !/^\d{6}$/.test(twoFAToken)) {
+        showStatus('Please enter a 6-digit numeric code');
+        return;
+    }
+    
+    socket.emit('authenticate', { 
+        username: pendingUsername, 
+        twoFAToken: twoFAToken 
+    });
+});
+
+// Fetch and show QR code
+async function loadQRCode(username) {
+    try {
+        const response = await fetch(`/api/2fa/setup/${username}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            qrCodeImage.src = data.qrCode;
+            manualKey.textContent = data.manualEntryKey;
+            qrSetup.classList.remove('hidden');
+        } else {
+            showStatus('Failed to load 2FA setup: ' + data.error);
+        }
+    } catch (error) {
+        showStatus('Error loading 2FA setup');
+        console.error(error);
+    }
+}
+
+// Show QR button handler
+showQRBtn.addEventListener('click', () => {
+    if (pendingUsername) {
+        loadQRCode(pendingUsername);
+    }
+});
+
+// Back to auth button handler
+backToAuthBtn.addEventListener('click', () => {
+    showScreen(authScreen);
+    twoFAInput.value = '';
+    qrSetup.classList.add('hidden');
+    pendingUsername = null;
+});
+
 // Leave room
 leaveRoomBtn.addEventListener('click', () => {
     currentRoom = null;
@@ -145,10 +207,20 @@ function addMessage(message, isOwn = false, isSystem = false) {
 }
 
 // Socket event handlers
+socket.on('require2FA', (data) => {
+    showScreen(twoFAScreen);
+    showStatus('This account requires two-factor authentication');
+    twoFAInput.focus();
+});
+
 socket.on('authenticated', (data) => {
     currentUser = data;
     showStatus(`Welcome, ${data.username}!`, true);
     showScreen(roomScreen);
+    // Reset 2FA form
+    twoFAInput.value = '';
+    qrSetup.classList.add('hidden');
+    pendingUsername = null;
 });
 
 socket.on('roomJoined', (data) => {

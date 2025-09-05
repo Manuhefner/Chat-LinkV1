@@ -19,6 +19,34 @@
             </div>
         </div>
 
+        <!-- 2FA Setup/Authentication Screen -->
+        <div id="twoFAScreen" class="screen hidden">
+            <div class="twofa-container">
+                <h2 id="twoFATitle">Two-Factor Authentication</h2>
+                
+                <!-- QR Code Setup (shown first time) -->
+                <div id="qrSetup" class="hidden">
+                    <p class="twofa-info">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):</p>
+                    <div id="qrCodeContainer">
+                        <img id="qrCodeImage" src="" alt="2FA QR Code">
+                    </div>
+                    <p class="manual-key">Manual Entry Key: <span id="manualKey"></span></p>
+                    <p class="twofa-info">After setting up your authenticator, enter a 6-digit code below:</p>
+                </div>
+                
+                <!-- 2FA Code Input -->
+                <form id="twoFAForm">
+                    <input type="text" id="twoFAInput" placeholder="Enter 6-digit code" maxlength="6" required>
+                    <button type="submit">Verify Code</button>
+                </form>
+                
+                <div class="twofa-actions">
+                    <button id="showQRBtn" type="button">Show QR Code Setup</button>
+                    <button id="backToAuthBtn" type="button">Back to Login</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Room Selection Screen -->
         <div id="roomScreen" class="screen hidden">
             <div class="room-container">
