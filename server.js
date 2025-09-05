@@ -23,6 +23,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Store for users and rooms
 const users = new Map();
 const rooms = new Map();
+const activeCalls = new Map(); // Track active video calls in rooms
 
 // 2FA Configuration for specific users
 const twoFAUsers = ['HomeWrecker', 'Bedelaar'];
@@ -215,6 +216,134 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Video call signaling handlers
+  socket.on('startVideoCall', () => {
+    const user = users.get(socket.id);
+    if (!user || !user.room) {
+      socket.emit('error', 'Please join a room first');
+      return;
+    }
+
+    const roomId = user.room;
+    if (!activeCalls.has(roomId)) {
+      activeCalls.set(roomId, {
+        roomId: roomId,
+        participants: new Set(),
+        startedBy: user.username,
+        startedAt: new Date().toISOString()
+      });
+    }
+
+    const call = activeCalls.get(roomId);
+    call.participants.add(socket.id);
+
+    // Notify all users in the room about the video call
+    io.to(roomId).emit('videoCallStarted', {
+      startedBy: user.username,
+      participants: Array.from(call.participants).map(id => users.get(id)?.username).filter(Boolean)
+    });
+
+    console.log(`Video call started in room ${roomId} by ${user.username}`);
+  });
+
+  socket.on('joinVideoCall', () => {
+    const user = users.get(socket.id);
+    if (!user || !user.room) {
+      socket.emit('error', 'Please join a room first');
+      return;
+    }
+
+    const roomId = user.room;
+    const call = activeCalls.get(roomId);
+    if (!call) {
+      socket.emit('error', 'No active video call in this room');
+      return;
+    }
+
+    call.participants.add(socket.id);
+    
+    // Notify existing participants about new joiner
+    socket.to(roomId).emit('userJoinedCall', { username: user.username, socketId: socket.id });
+    
+    // Send current participants to the new joiner
+    socket.emit('callParticipants', {
+      participants: Array.from(call.participants)
+        .filter(id => id !== socket.id)
+        .map(id => ({ socketId: id, username: users.get(id)?.username }))
+        .filter(p => p.username)
+    });
+
+    console.log(`${user.username} joined video call in room ${roomId}`);
+  });
+
+  socket.on('leaveVideoCall', () => {
+    const user = users.get(socket.id);
+    if (!user || !user.room) return;
+
+    const roomId = user.room;
+    const call = activeCalls.get(roomId);
+    if (call) {
+      call.participants.delete(socket.id);
+      socket.to(roomId).emit('userLeftCall', { username: user.username, socketId: socket.id });
+
+      // End call if no participants left
+      if (call.participants.size === 0) {
+        activeCalls.delete(roomId);
+        io.to(roomId).emit('videoCallEnded');
+        console.log(`Video call ended in room ${roomId} (no participants)`);
+      }
+    }
+  });
+
+  // WebRTC signaling (with room validation)
+  socket.on('webrtc-offer', (data) => {
+    const user = users.get(socket.id);
+    const targetUser = users.get(data.target);
+    
+    // Validate both users are in the same room and in an active call
+    if (user && targetUser && user.room === targetUser.room && user.room) {
+      const call = activeCalls.get(user.room);
+      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
+        socket.to(data.target).emit('webrtc-offer', {
+          offer: data.offer,
+          caller: socket.id
+        });
+      }
+    }
+  });
+
+  socket.on('webrtc-answer', (data) => {
+    const user = users.get(socket.id);
+    const targetUser = users.get(data.target);
+    
+    // Validate both users are in the same room and in an active call
+    if (user && targetUser && user.room === targetUser.room && user.room) {
+      const call = activeCalls.get(user.room);
+      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
+        socket.to(data.target).emit('webrtc-answer', {
+          answer: data.answer,
+          answerer: socket.id
+        });
+      }
+    }
+  });
+
+  socket.on('webrtc-ice-candidate', (data) => {
+    const user = users.get(socket.id);
+    const targetUser = users.get(data.target);
+    
+    // Validate both users are in the same room and in an active call
+    if (user && targetUser && user.room === targetUser.room && user.room) {
+      const call = activeCalls.get(user.room);
+      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
+        socket.to(data.target).emit('webrtc-ice-candidate', {
+          candidate: data.candidate,
+          sender: socket.id
+        });
+      }
+    }
+  });
+
   // Handle disconnection
   socket.on('disconnect', () => {
     const user = users.get(socket.id);
@@ -225,9 +354,24 @@ io.on('connection', (socket) => {
           room.users.delete(socket.id);
           socket.to(user.room).emit('userLeft', { username: user.username });
           
+          // Clean up video call if user was participating
+          const call = activeCalls.get(user.room);
+          if (call && call.participants.has(socket.id)) {
+            call.participants.delete(socket.id);
+            socket.to(user.room).emit('userLeftCall', { username: user.username, socketId: socket.id });
+            
+            // End call if no participants left
+            if (call.participants.size === 0) {
+              activeCalls.delete(user.room);
+              socket.to(user.room).emit('videoCallEnded');
+              console.log(`Video call ended in room ${user.room} (user disconnected)`);
+            }
+          }
+          
           // Clean up empty rooms
           if (room.users.size === 0) {
             rooms.delete(user.room);
+            activeCalls.delete(user.room); // Also clean up any call data
             console.log(`Room ${user.room} deleted (empty)`);
           }
         }

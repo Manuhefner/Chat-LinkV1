@@ -67,7 +67,27 @@
                     <h3 id="roomTitle">Private Room</h3>
                     <div class="chat-controls">
                         <span id="userCount">0 users</span>
+                        <button id="startVideoBtn" class="video-btn">📹 Start Video</button>
                         <button id="leaveRoomBtn">Leave Room</button>
+                    </div>
+                </div>
+
+                <!-- Video Call Section -->
+                <div id="videoCallSection" class="video-call-section hidden">
+                    <div class="video-header">
+                        <span id="callStatus">Video Call Active</span>
+                        <div class="video-controls">
+                            <button id="muteBtn" class="control-btn">🎤 Mute</button>
+                            <button id="videoToggleBtn" class="control-btn">📹 Video</button>
+                            <button id="endCallBtn" class="control-btn end-call">📞 End Call</button>
+                        </div>
+                    </div>
+                    <div class="video-container">
+                        <div class="local-video-container">
+                            <video id="localVideo" autoplay muted playsinline></video>
+                            <span class="video-label">You</span>
+                        </div>
+                        <div id="remoteVideos" class="remote-videos"></div>
                     </div>
                 </div>
                 
