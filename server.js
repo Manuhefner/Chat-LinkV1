@@ -34,7 +34,7 @@ twoFAUsers.forEach(username => {
   if (!twoFASecrets.has(username)) {
     const secret = speakeasy.generateSecret({
       name: `PrivateChat (${username})`,
-      issuer: 'Private Chat App'
+      issuer: 'Chat With me if you wanna see...'
     });
     twoFASecrets.set(username, secret);
     console.log(`2FA secret generated for ${username}`);
@@ -384,6 +384,6 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Private Chat Server running on port ${PORT}`);
+  console.log(`Chat With me if you wanna see... Server running on port ${PORT}`);
   console.log(`Access the chat at: http://localhost:${PORT}`);
 });

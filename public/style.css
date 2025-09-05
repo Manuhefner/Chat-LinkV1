@@ -150,6 +150,45 @@ button:active {
     transform: translateY(0);
 }
 
+/* PayPal Section */
+.paypal-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.divider {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.85rem;
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+}
+
+.paypal-form {
+    display: block;
+}
+
+.paypal-btn {
+    width: 100%;
+    padding: 0.7rem;
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.3) 0%, rgba(255, 152, 0, 0.3) 100%);
+    color: white;
+    border: 1px solid rgba(255, 193, 7, 0.5);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+}
+
+.paypal-btn:hover {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.5) 0%, rgba(255, 152, 0, 0.5) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+}
+
 /* 2FA Specific */
 #qrCodeContainer {
     display: flex;

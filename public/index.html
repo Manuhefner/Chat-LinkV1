@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Private Chat App</title>
+    <title>Chat With me if you wanna see...</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,11 +17,22 @@
             <div class="video-overlay"></div>
             
             <div class="auth-container">
-                <h1>Private Chat App</h1>
+                <h1>Chat With me if you wanna see...</h1>
                 <form id="authForm">
                     <input type="text" id="usernameInput" placeholder="Enter your username" required>
                     <button type="submit">Enter Chat</button>
                 </form>
+                <div class="paypal-section">
+                    <div class="divider">💝 Support This Chat 💝</div>
+                    <form action="https://www.paypal.com/donate" method="post" target="_blank" class="paypal-form">
+                        <input type="hidden" name="business" value="YOUR_PAYPAL_EMAIL@example.com" />
+                        <input type="hidden" name="currency_code" value="USD" />
+                        <input type="hidden" name="item_name" value="Support Chat With Me" />
+                        <button type="submit" class="paypal-btn">
+                            💰 Donate with PayPal
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
 
