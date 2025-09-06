@@ -6,7 +6,7 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
     color: #fff;
     height: 100vh;
     overflow: hidden;
@@ -54,8 +54,8 @@ body {
     height: 100%;
     background: linear-gradient(
         135deg,
-        rgba(102, 126, 234, 0.4) 0%,
-        rgba(118, 75, 162, 0.4) 100%
+        rgba(231, 76, 60, 0.4) 0%,
+        rgba(192, 57, 43, 0.4) 100%
     );
     z-index: -1;
 }
@@ -64,10 +64,10 @@ body {
 .auth-container,
 .twofa-container,
 .room-container {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(231, 76, 60, 0.1);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(231, 76, 60, 0.3);
     padding: 1rem;
     border-radius: 16px;
     box-shadow: 
@@ -96,8 +96,8 @@ body {
     max-width: 180px;
     height: auto;
     margin: 0 auto 0.8rem;
-    opacity: 0.85;
-    filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
 
 /* Headers */
@@ -140,9 +140,9 @@ input:focus {
 button {
     width: 100%;
     padding: 0.45rem;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.3) 0%, rgba(192, 57, 43, 0.3) 100%);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(231, 76, 60, 0.4);
     border-radius: 8px;
     font-size: 0.85rem;
     font-weight: 500;
@@ -152,7 +152,7 @@ button {
 }
 
 button:hover {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.25) 100%);
+    background: linear-gradient(135deg, rgba(231, 76, 60, 0.5) 0%, rgba(192, 57, 43, 0.5) 100%);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
@@ -284,10 +284,10 @@ button:active {
     height: calc(100% - 20px);
     max-width: 900px;
     max-height: 600px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(231, 76, 60, 0.08);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(231, 76, 60, 0.2);
     display: flex;
     flex-direction: column;
     margin: 10px;
@@ -300,13 +300,13 @@ button:active {
 }
 
 .chat-header {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(231, 76, 60, 0.15);
     color: white;
     padding: 0.8rem 1rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(231, 76, 60, 0.2);
 }
 
 .chat-header h3 {
@@ -489,8 +489,8 @@ button:active {
 
 .message.own {
     align-self: flex-end;
-    background: rgba(102, 126, 234, 0.3);
-    border: 1px solid rgba(102, 126, 234, 0.4);
+    background: rgba(231, 76, 60, 0.3);
+    border: 1px solid rgba(231, 76, 60, 0.4);
     color: white;
 }
 
@@ -555,13 +555,13 @@ button:active {
 
 #messageForm button {
     padding: 0.5rem 1.2rem;
-    background: rgba(102, 126, 234, 0.3);
-    border: 1px solid rgba(102, 126, 234, 0.5);
+    background: rgba(231, 76, 60, 0.3);
+    border: 1px solid rgba(231, 76, 60, 0.5);
     font-size: 0.85rem;
 }
 
 #messageForm button:hover {
-    background: rgba(102, 126, 234, 0.5);
+    background: rgba(231, 76, 60, 0.5);
 }
 
 /* Status Messages */
