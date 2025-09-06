@@ -6,7 +6,7 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    background: #1a1a1a;
     color: #fff;
     height: 100vh;
     overflow: hidden;
@@ -43,7 +43,7 @@ body {
     height: auto;
     z-index: -2;
     object-fit: cover;
-    filter: blur(2px);
+    filter: blur(1px);
 }
 
 .video-overlay {
@@ -54,8 +54,8 @@ body {
     height: 100%;
     background: linear-gradient(
         135deg,
-        rgba(231, 76, 60, 0.4) 0%,
-        rgba(192, 57, 43, 0.4) 100%
+        rgba(231, 76, 60, 0.2) 0%,
+        rgba(192, 57, 43, 0.2) 100%
     );
     z-index: -1;
 }
