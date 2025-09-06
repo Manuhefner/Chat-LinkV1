@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exclusive Video Content</title>
+    <link rel="stylesheet" href="videos-style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <img src="nextgen-logo.png" alt="NextGen" class="header-logo">
+                <h1 class="site-title">Exclusive Content Hub</h1>
+                <div class="header-actions">
+                    <button id="uploadBtn" class="upload-btn hidden">📤 Upload Video</button>
+                    <button id="chatBtn" class="chat-btn">💬 Chat</button>
+                    <button id="logoutBtn" class="logout-btn">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Teaser Section -->
+        <section class="teaser-section">
+            <div class="container">
+                <h2 class="section-title">✨ Featured Teasers ✨</h2>
+                <p class="section-subtitle">Get a preview of our exclusive content</p>
+                <div id="teaserGrid" class="video-grid">
+                    <!-- Teaser videos will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Exclusive Videos Section -->
+        <section class="exclusive-section">
+            <div class="container">
+                <h2 class="section-title">🔒 Premium Content</h2>
+                <p class="section-subtitle">Subscribe to unlock all exclusive videos</p>
+                <div id="premiumGrid" class="video-grid">
+                    <!-- Premium videos will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Modal -->
+        <div id="uploadModal" class="modal hidden">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <h2>Upload New Video</h2>
+                <form id="uploadForm">
+                    <input type="text" id="videoTitle" placeholder="Video Title" required>
+                    <textarea id="videoDescription" placeholder="Description" rows="3" required></textarea>
+                    <input type="number" id="videoPrice" placeholder="Price (USD)" min="1" step="0.01" required>
+                    <select id="videoType" required>
+                        <option value="">Select Type</option>
+                        <option value="teaser">Free Teaser</option>
+                        <option value="premium">Premium Content</option>
+                    </select>
+                    <div class="file-upload-area">
+                        <input type="file" id="videoFile" accept="video/*" required>
+                        <label for="videoFile" class="file-label">
+                            <span>📹 Choose Video File</span>
+                        </label>
+                        <input type="file" id="thumbnailFile" accept="image/*">
+                        <label for="thumbnailFile" class="file-label">
+                            <span>🖼️ Choose Thumbnail (Optional)</span>
+                        </label>
+                    </div>
+                    <div id="uploadProgress" class="progress-bar hidden">
+                        <div class="progress-fill"></div>
+                        <span class="progress-text">0%</span>
+                    </div>
+                    <button type="submit" class="submit-btn">Upload Video</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Video Player Modal -->
+        <div id="videoModal" class="modal hidden">
+            <div class="modal-content video-player-modal">
+                <span class="close-modal">&times;</span>
+                <h2 id="modalVideoTitle"></h2>
+                <video id="modalVideo" controls></video>
+                <p id="modalVideoDescription"></p>
+                <div class="video-actions">
+                    <button id="likeBtn" class="action-btn">👍 Like</button>
+                    <button id="shareBtn" class="action-btn">🔗 Share</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Modal -->
+        <div id="paymentModal" class="modal hidden">
+            <div class="modal-content payment-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Unlock Premium Content</h2>
+                <div class="pricing-card">
+                    <h3 id="paymentTitle">Premium Video</h3>
+                    <p class="price" id="paymentPrice">$9.99</p>
+                    <p class="description" id="paymentDescription">Get instant access to this exclusive content</p>
+                    <div id="card-element"></div>
+                    <div id="card-errors" role="alert"></div>
+                    <button id="submitPayment" class="pay-btn">
+                        <span id="button-text">Pay Now</span>
+                        <div class="spinner hidden" id="spinner"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessage" class="status-message hidden"></div>
+    </div>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="videos-script.js"></script>
+</body>
+</html>

@@ -6,6 +6,11 @@ const { v4: uuidv4 } = require('uuid');
 const path = require('path');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_test_YOUR_KEY_HERE');
+const multer = require('multer');
+const fs = require('fs').promises;
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const server = http.createServer(app);
@@ -19,11 +24,54 @@ const io = socketIo(server, {
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
+// Multer configuration for file uploads
+const storage = multer.diskStorage({
+  destination: async (req, file, cb) => {
+    const dir = file.fieldname === 'video' ? 'public/uploads/videos' : 'public/uploads/thumbnails';
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = `${Date.now()}-${uuidv4()}${path.extname(file.originalname)}`;
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 500 * 1024 * 1024 // 500MB limit for videos
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.fieldname === 'video') {
+      const allowedTypes = /mp4|webm|ogg|mov/;
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      if (extname) {
+        return cb(null, true);
+      }
+      cb(new Error('Only video files are allowed'));
+    } else if (file.fieldname === 'thumbnail') {
+      const allowedTypes = /jpeg|jpg|png|gif/;
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      if (extname) {
+        return cb(null, true);
+      }
+      cb(new Error('Only image files are allowed for thumbnails'));
+    }
+    cb(null, true);
+  }
+});
 
 // Store for users and rooms
 const users = new Map();
 const rooms = new Map();
 const activeCalls = new Map(); // Track active video calls in rooms
+
+// Video content storage
+const videos = new Map();
+const userPurchases = new Map();
+const contentCreators = new Set(['HomeWrecker', 'Bedelaar']); // Content creators can upload
 
 // 2FA Configuration for specific users
 const twoFAUsers = ['HomeWrecker', 'Bedelaar'];
@@ -74,6 +122,171 @@ app.get('/health', (req, res) => {
 // Serve the main page
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Serve videos page
+app.get('/videos', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'videos.html'));
+});
+
+// Make Stripe key available to frontend
+app.get('/api/stripe-key', (req, res) => {
+  res.json({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || 'pk_test_YOUR_KEY_HERE' });
+});
+
+// Get user information
+app.get('/api/user/:username', (req, res) => {
+  const username = req.params.username;
+  const purchases = userPurchases.get(username) || [];
+  
+  res.json({
+    username,
+    isCreator: contentCreators.has(username),
+    purchasedVideos: purchases
+  });
+});
+
+// Get all videos
+app.get('/api/videos', (req, res) => {
+  const videoList = Array.from(videos.values()).map(video => ({
+    ...video,
+    url: video.type === 'teaser' ? `/uploads/videos/${video.filename}` : null,
+    preview: video.type === 'premium' ? `/uploads/videos/${video.filename}` : null // Short preview for premium
+  }));
+  res.json(videoList);
+});
+
+// Get video URL for purchased content
+app.get('/api/videos/:id/url', (req, res) => {
+  const videoId = req.params.id;
+  const userId = req.query.user;
+  
+  const video = videos.get(videoId);
+  if (!video) {
+    return res.status(404).json({ error: 'Video not found' });
+  }
+  
+  // Check if video is free or user has purchased it
+  if (video.type === 'teaser') {
+    res.json({ url: `/uploads/videos/${video.filename}` });
+  } else {
+    const purchases = userPurchases.get(userId) || [];
+    if (purchases.includes(videoId)) {
+      res.json({ url: `/uploads/videos/${video.filename}` });
+    } else {
+      res.status(403).json({ error: 'Video not purchased' });
+    }
+  }
+});
+
+// Upload video (creators only)
+app.post('/api/upload-video', upload.fields([
+  { name: 'video', maxCount: 1 },
+  { name: 'thumbnail', maxCount: 1 }
+]), async (req, res) => {
+  try {
+    const { title, description, price, type, uploadedBy } = req.body;
+    
+    // Check if user is a content creator
+    if (!contentCreators.has(uploadedBy)) {
+      return res.status(403).json({ error: 'Not authorized to upload videos' });
+    }
+    
+    const videoFile = req.files['video'][0];
+    const thumbnailFile = req.files['thumbnail'] ? req.files['thumbnail'][0] : null;
+    
+    const videoId = uuidv4();
+    const videoData = {
+      id: videoId,
+      title,
+      description,
+      price: parseFloat(price),
+      type, // 'teaser' or 'premium'
+      filename: videoFile.filename,
+      thumbnail: thumbnailFile ? `/uploads/thumbnails/${thumbnailFile.filename}` : null,
+      uploadedBy,
+      uploadedAt: new Date().toISOString(),
+      views: 0
+    };
+    
+    videos.set(videoId, videoData);
+    
+    res.json({ success: true, video: videoData });
+  } catch (error) {
+    console.error('Upload error:', error);
+    res.status(500).json({ error: 'Failed to upload video' });
+  }
+});
+
+// Track video view
+app.post('/api/videos/:id/view', (req, res) => {
+  const videoId = req.params.id;
+  const video = videos.get(videoId);
+  
+  if (video) {
+    video.views = (video.views || 0) + 1;
+    videos.set(videoId, video);
+  }
+  
+  res.json({ success: true });
+});
+
+// Create payment intent for video purchase
+app.post('/api/create-payment-intent', async (req, res) => {
+  try {
+    const { amount, videoId, userId } = req.body;
+    
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: Math.round(amount * 100), // Convert to cents
+      currency: 'usd',
+      metadata: {
+        videoId,
+        userId
+      }
+    });
+    
+    res.json({ clientSecret: paymentIntent.client_secret });
+  } catch (error) {
+    console.error('Payment intent error:', error);
+    res.status(500).json({ error: 'Failed to create payment intent' });
+  }
+});
+
+// Webhook to handle successful payments
+app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  const sig = req.headers['stripe-signature'];
+  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  
+  let event;
+  
+  try {
+    if (endpointSecret) {
+      event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+    } else {
+      // For testing without webhook secret
+      event = JSON.parse(req.body.toString());
+    }
+  } catch (err) {
+    console.error('Webhook signature verification failed:', err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+  
+  // Handle the event
+  if (event.type === 'payment_intent.succeeded') {
+    const paymentIntent = event.data.object;
+    const { videoId, userId } = paymentIntent.metadata;
+    
+    // Record the purchase
+    const purchases = userPurchases.get(userId) || [];
+    if (!purchases.includes(videoId)) {
+      purchases.push(videoId);
+      userPurchases.set(userId, purchases);
+    }
+    
+    console.log(`User ${userId} purchased video ${videoId}`);
+  }
+  
+  res.json({ received: true });
 });
 
 // Socket.IO connection handling
