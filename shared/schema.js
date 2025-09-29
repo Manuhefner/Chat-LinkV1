@@ -1,4 +1,4 @@
-import {
+const {
   pgTable,
   serial,
   text,
@@ -7,13 +7,13 @@ import {
   integer,
   uniqueIndex,
   primaryKey,
-} from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
-import { relations } from "drizzle-orm";
+} = require("drizzle-orm/pg-core");
+const { createInsertSchema } = require("drizzle-zod");
+const { z } = require("zod");
+const { relations } = require("drizzle-orm");
 
 // Users table
-export const users = pgTable("users", {
+const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
@@ -25,7 +25,7 @@ export const users = pgTable("users", {
 }));
 
 // Rooms table
-export const rooms = pgTable("rooms", {
+const rooms = pgTable("rooms", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   password: text("password"), // Password for room access (null for public rooms)
@@ -38,7 +38,7 @@ export const rooms = pgTable("rooms", {
 }));
 
 // Room memberships table (which users are in which rooms)
-export const roomMemberships = pgTable("room_memberships", {
+const roomMemberships = pgTable("room_memberships", {
   userId: integer("user_id").notNull().references(() => users.id),
   roomId: integer("room_id").notNull().references(() => rooms.id),
   joinedAt: timestamp("joined_at").defaultNow(),
@@ -48,7 +48,7 @@ export const roomMemberships = pgTable("room_memberships", {
 }));
 
 // Messages table (for chat history)
-export const messages = pgTable("messages", {
+const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   roomId: integer("room_id").notNull().references(() => rooms.id),
   userId: integer("user_id").notNull().references(() => users.id),
@@ -57,13 +57,13 @@ export const messages = pgTable("messages", {
 });
 
 // Define relations
-export const usersRelations = relations(users, ({ many }) => ({
+const usersRelations = relations(users, ({ many }) => ({
   ownedRooms: many(rooms),
   memberships: many(roomMemberships),
   messages: many(messages),
 }));
 
-export const roomsRelations = relations(rooms, ({ one, many }) => ({
+const roomsRelations = relations(rooms, ({ one, many }) => ({
   owner: one(users, {
     fields: [rooms.ownerId],
     references: [users.id],
@@ -72,7 +72,7 @@ export const roomsRelations = relations(rooms, ({ one, many }) => ({
   messages: many(messages),
 }));
 
-export const roomMembershipsRelations = relations(roomMemberships, ({ one }) => ({
+const roomMembershipsRelations = relations(roomMemberships, ({ one }) => ({
   user: one(users, {
     fields: [roomMemberships.userId],
     references: [users.id],
@@ -83,7 +83,7 @@ export const roomMembershipsRelations = relations(roomMemberships, ({ one }) => 
   }),
 }));
 
-export const messagesRelations = relations(messages, ({ one }) => ({
+const messagesRelations = relations(messages, ({ one }) => ({
   user: one(users, {
     fields: [messages.userId],
     references: [users.id],
@@ -95,29 +95,35 @@ export const messagesRelations = relations(messages, ({ one }) => ({
 }));
 
 // Insert schemas
-export const insertUserSchema = createInsertSchema(users).omit({
+const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 });
-export const insertRoomSchema = createInsertSchema(rooms).omit({
+const insertRoomSchema = createInsertSchema(rooms).omit({
   id: true,
   createdAt: true,
 });
-export const insertRoomMembershipSchema = createInsertSchema(roomMemberships).omit({
+const insertRoomMembershipSchema = createInsertSchema(roomMemberships).omit({
   joinedAt: true,
   lastActive: true,
 });
-export const insertMessageSchema = createInsertSchema(messages).omit({
+const insertMessageSchema = createInsertSchema(messages).omit({
   id: true,
   timestamp: true,
 });
 
-// Types
-export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type Room = typeof rooms.$inferSelect;
-export type InsertRoom = z.infer<typeof insertRoomSchema>;
-export type RoomMembership = typeof roomMemberships.$inferSelect;
-export type InsertRoomMembership = z.infer<typeof insertRoomMembershipSchema>;
-export type Message = typeof messages.$inferSelect;
-export type InsertMessage = z.infer<typeof insertMessageSchema>;
+// Export everything
+module.exports = {
+  users,
+  rooms,
+  roomMemberships,
+  messages,
+  usersRelations,
+  roomsRelations,
+  roomMembershipsRelations,
+  messagesRelations,
+  insertUserSchema,
+  insertRoomSchema,
+  insertRoomMembershipSchema,
+  insertMessageSchema
+};

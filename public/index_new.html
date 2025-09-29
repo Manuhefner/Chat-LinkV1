@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Chat - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .auth-body {
+            padding: 30px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .room-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .room-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .room-list {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .room-card {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .room-card:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .room-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(to right, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .room-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .room-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .room-badge.public {
+            background: #e8f5e9;
+            color: #27ae60;
+        }
+
+        .room-badge.private {
+            background: #ffebee;
+            color: #e74c3c;
+        }
+
+        .toggle-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .toggle-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toggle-link:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🔒 Secure Chat</h1>
+                <p>Private messaging with room-based access control</p>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Tab buttons for Login/Register -->
+                <div class="tab-buttons">
+                    <button class="tab-btn active" id="loginTab">Login</button>
+                    <button class="tab-btn" id="registerTab">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-input" id="loginUsername" placeholder="Enter your username" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+                    </div>
+                    <button class="submit-btn" id="loginBtn">Login to Account</button>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-input" id="registerUsername" placeholder="Choose a username" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Display Name</label>
+                        <input type="text" class="form-input" id="registerDisplayName" placeholder="Your display name (optional)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="Choose a strong password" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Confirm your password" autocomplete="new-password">
+                    </div>
+                    <button class="submit-btn" id="registerBtn">Create Account</button>
+                </div>
+
+                <!-- Error/Success messages -->
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <!-- Room Selection (shown after login) -->
+                <div id="roomSection" class="room-section hidden">
+                    <h3>Select or Join a Room</h3>
+                    
+                    <!-- My Rooms -->
+                    <div id="myRoomsSection">
+                        <h4 style="margin-bottom: 10px; color: #666;">My Rooms</h4>
+                        <div class="room-list" id="myRoomsList">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Public Rooms -->
+                    <div id="publicRoomsSection">
+                        <h4 style="margin-bottom: 10px; color: #666;">Public Rooms</h4>
+                        <div class="room-list" id="publicRoomsList">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Join Private Room -->
+                    <div class="toggle-section">
+                        <a class="toggle-link" id="togglePrivateRoom">Join a Private Room</a>
+                    </div>
+
+                    <div id="privateRoomForm" class="hidden" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Room Name</label>
+                            <input type="text" class="form-input" id="privateRoomName" placeholder="Enter private room name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Room Password (if required)</label>
+                            <input type="password" class="form-input" id="privateRoomPassword" placeholder="Enter room password">
+                        </div>
+                        <button class="submit-btn" id="joinPrivateBtn">Join Private Room</button>
+                    </div>
+
+                    <!-- Create New Room -->
+                    <div class="toggle-section">
+                        <a class="toggle-link" id="toggleCreateRoom">Create New Room</a>
+                    </div>
+
+                    <div id="createRoomForm" class="hidden" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Room Name</label>
+                            <input type="text" class="form-input" id="newRoomName" placeholder="Choose a unique room name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-input" id="newRoomDescription" placeholder="Room description (optional)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="newRoomPublic" checked> Make room public
+                            </label>
+                        </div>
+                        <div class="form-group" id="roomPasswordGroup" style="display: none;">
+                            <label class="form-label">Room Password</label>
+                            <input type="password" class="form-input" id="newRoomPassword" placeholder="Set room password">
+                        </div>
+                        <button class="submit-btn" id="createRoomBtn">Create Room</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Store auth token and user info
+        let authToken = localStorage.getItem('authToken');
+        let currentUser = null;
+
+        // Tab switching
+        document.getElementById('loginTab').addEventListener('click', () => {
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('registerTab').classList.remove('active');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            hideMessages();
+        });
+
+        document.getElementById('registerTab').addEventListener('click', () => {
+            document.getElementById('registerTab').classList.add('active');
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            hideMessages();
+        });
+
+        // Toggle sections
+        document.getElementById('togglePrivateRoom').addEventListener('click', () => {
+            const form = document.getElementById('privateRoomForm');
+            form.classList.toggle('hidden');
+            document.getElementById('createRoomForm').classList.add('hidden');
+        });
+
+        document.getElementById('toggleCreateRoom').addEventListener('click', () => {
+            const form = document.getElementById('createRoomForm');
+            form.classList.toggle('hidden');
+            document.getElementById('privateRoomForm').classList.add('hidden');
+        });
+
+        // Public room checkbox
+        document.getElementById('newRoomPublic').addEventListener('change', (e) => {
+            const passwordGroup = document.getElementById('roomPasswordGroup');
+            if (!e.target.checked) {
+                passwordGroup.style.display = 'block';
+            } else {
+                passwordGroup.style.display = 'none';
+            }
+        });
+
+        // Helper functions
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Login
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showError('Please enter username and password');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showSuccess('Login successful! Loading rooms...');
+                    showRoomSelection();
+                } else {
+                    showError(data.error || 'Login failed');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again.');
+            }
+        });
+
+        // Register
+        document.getElementById('registerBtn').addEventListener('click', async () => {
+            const username = document.getElementById('registerUsername').value.trim();
+            const displayName = document.getElementById('registerDisplayName').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            if (!username || !password) {
+                showError('Please enter username and password');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, displayName })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    
+                    showSuccess('Registration successful! Loading rooms...');
+                    showRoomSelection();
+                } else {
+                    showError(data.error || 'Registration failed');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again.');
+            }
+        });
+
+        // Show room selection
+        async function showRoomSelection() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.querySelector('.tab-buttons').classList.add('hidden');
+            document.getElementById('roomSection').classList.remove('hidden');
+
+            await loadRooms();
+        }
+
+        // Load rooms
+        async function loadRooms() {
+            try {
+                // Load my rooms
+                const myRoomsResponse = await fetch('/api/rooms/my-rooms', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const myRooms = await myRoomsResponse.json();
+
+                // Load public rooms
+                const publicRoomsResponse = await fetch('/api/rooms/public');
+                const publicRooms = await publicRoomsResponse.json();
+
+                // Display my rooms
+                const myRoomsList = document.getElementById('myRoomsList');
+                myRoomsList.innerHTML = '';
+                
+                if (myRooms.length > 0) {
+                    myRooms.forEach(room => {
+                        const roomCard = createRoomCard(room, false);
+                        myRoomsList.appendChild(roomCard);
+                    });
+                } else {
+                    myRoomsList.innerHTML = '<p style="color: #999;">No rooms joined yet</p>';
+                }
+
+                // Display public rooms
+                const publicRoomsList = document.getElementById('publicRoomsList');
+                publicRoomsList.innerHTML = '';
+                
+                if (publicRooms.length > 0) {
+                    publicRooms.forEach(room => {
+                        const roomCard = createRoomCard(room, true);
+                        publicRoomsList.appendChild(roomCard);
+                    });
+                } else {
+                    publicRoomsList.innerHTML = '<p style="color: #999;">No public rooms available</p>';
+                }
+            } catch (error) {
+                showError('Failed to load rooms');
+            }
+        }
+
+        // Create room card
+        function createRoomCard(room, isPublic) {
+            const card = document.createElement('div');
+            card.className = 'room-card';
+            card.innerHTML = `
+                <div>
+                    <div class="room-name">${room.name}</div>
+                    ${room.description ? `<small style="color: #666;">${room.description}</small>` : ''}
+                </div>
+                <span class="room-badge ${isPublic ? 'public' : 'private'}">
+                    ${isPublic ? 'Public' : 'Private'}
+                </span>
+            `;
+            
+            card.addEventListener('click', () => joinRoom(room.name, null));
+            
+            return card;
+        }
+
+        // Join room
+        async function joinRoom(roomName, roomPassword) {
+            try {
+                const response = await fetch('/api/rooms/join', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ roomName, roomPassword })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Store room info and redirect to chat
+                    localStorage.setItem('currentRoom', JSON.stringify(data.room));
+                    window.location.href = '/chat.html';
+                } else {
+                    if (data.error === 'Room password required') {
+                        const password = prompt('This room requires a password:');
+                        if (password) {
+                            joinRoom(roomName, password);
+                        }
+                    } else {
+                        showError(data.error || 'Failed to join room');
+                    }
+                }
+            } catch (error) {
+                showError('Failed to join room');
+            }
+        }
+
+        // Join private room
+        document.getElementById('joinPrivateBtn').addEventListener('click', () => {
+            const roomName = document.getElementById('privateRoomName').value.trim();
+            const roomPassword = document.getElementById('privateRoomPassword').value;
+
+            if (!roomName) {
+                showError('Please enter room name');
+                return;
+            }
+
+            joinRoom(roomName, roomPassword);
+        });
+
+        // Create room
+        document.getElementById('createRoomBtn').addEventListener('click', async () => {
+            const name = document.getElementById('newRoomName').value.trim();
+            const description = document.getElementById('newRoomDescription').value.trim();
+            const isPublic = document.getElementById('newRoomPublic').checked;
+            const password = !isPublic ? document.getElementById('newRoomPassword').value : null;
+
+            if (!name) {
+                showError('Please enter room name');
+                return;
+            }
+
+            if (!isPublic && !password) {
+                showError('Private rooms require a password');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/rooms/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ name, password, isPublic, description })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showSuccess('Room created successfully!');
+                    await loadRooms();
+                    document.getElementById('createRoomForm').classList.add('hidden');
+                    document.getElementById('newRoomName').value = '';
+                    document.getElementById('newRoomDescription').value = '';
+                    document.getElementById('newRoomPassword').value = '';
+                } else {
+                    showError(data.error || 'Failed to create room');
+                }
+            } catch (error) {
+                showError('Failed to create room');
+            }
+        });
+
+        // Check if already logged in
+        async function checkAuth() {
+            if (authToken) {
+                try {
+                    const response = await fetch('/api/auth/verify', {
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+
+                    const data = await response.json();
+
+                    if (data.valid) {
+                        currentUser = data.user;
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        showRoomSelection();
+                    } else {
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('currentUser');
+                    }
+                } catch (error) {
+                    console.error('Auth check failed:', error);
+                }
+            }
+        }
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+</html>

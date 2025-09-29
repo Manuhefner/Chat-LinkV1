@@ -1,607 +1,680 @@
-const express = require('express');
-const http = require('http');
-const socketIo = require('socket.io');
-const cors = require('cors');
-const { v4: uuidv4 } = require('uuid');
-const path = require('path');
-const speakeasy = require('speakeasy');
-const QRCode = require('qrcode');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_test_YOUR_KEY_HERE');
-const multer = require('multer');
-const fs = require('fs').promises;
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const express = require("express");
+const http = require("http");
+const socketIo = require("socket.io");
+const cors = require("cors");
+const path = require("path");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { Pool } = require("@neondatabase/serverless");
+const { drizzle } = require("drizzle-orm/neon-serverless");
+const { eq, and, or } = require("drizzle-orm");
+const stripe = require("stripe")(
+  process.env.STRIPE_SECRET_KEY || "sk_test_YOUR_KEY_HERE",
+);
+const multer = require("multer");
+const fs = require("fs").promises;
+const { v4: uuidv4 } = require("uuid");
+
+// Import schema
+const schema = require("./shared/schema");
+
+// Initialize database
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const db = drizzle(pool, { schema });
+
+// JWT Secret
+const JWT_SECRET =
+  process.env.JWT_SECRET || "your-secret-key-change-in-production";
 
 const app = express();
 const server = http.createServer(app);
 const io = socketIo(server, {
   cors: {
     origin: "*",
-    methods: ["GET", "POST"]
-  }
+    methods: ["GET", "POST"],
+  },
 });
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+app.use(express.static(path.join(__dirname, "public")));
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
+
+// Store for active socket connections
+const activeUsers = new Map(); // socketId -> { userId, username, roomId }
+const activeRooms = new Map(); // roomId -> Set of socket IDs
 
 // Multer configuration for file uploads
 const storage = multer.diskStorage({
   destination: async (req, file, cb) => {
-    const dir = file.fieldname === 'video' ? 'public/uploads/videos' : 'public/uploads/thumbnails';
+    const dir =
+      file.fieldname === "video"
+        ? "public/uploads/videos"
+        : "public/uploads/thumbnails";
+    await fs.mkdir(dir, { recursive: true }).catch((err) => {});
     cb(null, dir);
   },
   filename: (req, file, cb) => {
     const uniqueName = `${Date.now()}-${uuidv4()}${path.extname(file.originalname)}`;
     cb(null, uniqueName);
-  }
+  },
 });
 
 const upload = multer({
   storage,
   limits: {
-    fileSize: 500 * 1024 * 1024 // 500MB limit for videos
+    fileSize: 500 * 1024 * 1024, // 500MB limit for videos
   },
-  fileFilter: (req, file, cb) => {
-    if (file.fieldname === 'video') {
-      const allowedTypes = /mp4|webm|ogg|mov/;
-      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-      if (extname) {
-        return cb(null, true);
-      }
-      cb(new Error('Only video files are allowed'));
-    } else if (file.fieldname === 'thumbnail') {
-      const allowedTypes = /jpeg|jpg|png|gif/;
-      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-      if (extname) {
-        return cb(null, true);
-      }
-      cb(new Error('Only image files are allowed for thumbnails'));
-    }
-    cb(null, true);
-  }
 });
 
-// Store for users and rooms
-const users = new Map();
-const rooms = new Map();
-const activeCalls = new Map(); // Track active video calls in rooms
+// ==================== Authentication Endpoints ====================
 
-// Video content storage
-const videos = new Map();
-const userPurchases = new Map();
-const contentCreators = new Set(['HomeWrecker', 'Bedelaar']); // Content creators can upload
-
-// 2FA Configuration for specific users
-const twoFAUsers = ['HomeWrecker', 'Bedelaar'];
-const twoFASecrets = new Map();
-
-// Initialize 2FA secrets for required users
-twoFAUsers.forEach(username => {
-  if (!twoFASecrets.has(username)) {
-    const secret = speakeasy.generateSecret({
-      name: `PrivateChat (${username})`,
-      issuer: 'Chat With me if you wanna see...'
-    });
-    twoFASecrets.set(username, secret);
-    console.log(`2FA secret generated for ${username}`);
-  }
-});
-
-// API endpoint to get 2FA QR code for setup
-app.get('/api/2fa/setup/:username', async (req, res) => {
-  const username = req.params.username;
-  
-  if (!twoFAUsers.includes(username)) {
-    return res.status(404).json({ error: 'User not configured for 2FA' });
-  }
-
-  const secret = twoFASecrets.get(username);
-  if (!secret) {
-    return res.status(500).json({ error: '2FA secret not found' });
-  }
-
+// Register endpoint
+app.post("/api/auth/register", async (req, res) => {
   try {
-    const qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url);
+    const { username, password, displayName } = req.body;
+
+    // Validate input
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ error: "Username and password are required" });
+    }
+
+    // Check if user exists
+    const existingUser = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.username, username))
+      .limit(1);
+
+    if (existingUser.length > 0) {
+      return res.status(409).json({ error: "Username already exists" });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create user
+    const [newUser] = await db
+      .insert(schema.users)
+      .values({
+        username,
+        password: hashedPassword,
+        displayName: displayName || username,
+        isCreator: false,
+      })
+      .returning();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { userId: newUser.id, username: newUser.username },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
     res.json({
-      qrCode: qrCodeUrl,
-      manualEntryKey: secret.base32
+      success: true,
+      user: {
+        id: newUser.id,
+        username: newUser.username,
+        displayName: newUser.displayName,
+        isCreator: newUser.isCreator,
+      },
+      token,
     });
   } catch (error) {
-    console.error('Error generating QR code:', error);
-    res.status(500).json({ error: 'Failed to generate QR code' });
+    console.error("Registration error:", error);
+    res.status(500).json({ error: "Failed to register user" });
   }
 });
 
-// Health check endpoint for deployment platforms
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-// Serve the main page
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-// Serve videos page
-app.get('/videos', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'videos.html'));
-});
-
-// Make Stripe key available to frontend
-app.get('/api/stripe-key', (req, res) => {
-  res.json({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || 'pk_test_YOUR_KEY_HERE' });
-});
-
-// Get user information
-app.get('/api/user/:username', (req, res) => {
-  const username = req.params.username;
-  const purchases = userPurchases.get(username) || [];
-  
-  res.json({
-    username,
-    isCreator: contentCreators.has(username),
-    purchasedVideos: purchases
-  });
-});
-
-// Get all videos
-app.get('/api/videos', (req, res) => {
-  const videoList = Array.from(videos.values()).map(video => ({
-    ...video,
-    url: video.type === 'teaser' ? `/uploads/videos/${video.filename}` : null,
-    preview: video.type === 'premium' ? `/uploads/videos/${video.filename}` : null // Short preview for premium
-  }));
-  res.json(videoList);
-});
-
-// Get video URL for purchased content
-app.get('/api/videos/:id/url', (req, res) => {
-  const videoId = req.params.id;
-  const userId = req.query.user;
-  
-  const video = videos.get(videoId);
-  if (!video) {
-    return res.status(404).json({ error: 'Video not found' });
-  }
-  
-  // Check if video is free or user has purchased it
-  if (video.type === 'teaser') {
-    res.json({ url: `/uploads/videos/${video.filename}` });
-  } else {
-    const purchases = userPurchases.get(userId) || [];
-    if (purchases.includes(videoId)) {
-      res.json({ url: `/uploads/videos/${video.filename}` });
-    } else {
-      res.status(403).json({ error: 'Video not purchased' });
-    }
-  }
-});
-
-// Upload video (creators only)
-app.post('/api/upload-video', upload.fields([
-  { name: 'video', maxCount: 1 },
-  { name: 'thumbnail', maxCount: 1 }
-]), async (req, res) => {
+// Login endpoint
+app.post("/api/auth/login", async (req, res) => {
   try {
-    const { title, description, price, type, uploadedBy } = req.body;
-    
-    // Check if user is a content creator
-    if (!contentCreators.has(uploadedBy)) {
-      return res.status(403).json({ error: 'Not authorized to upload videos' });
+    const { username, password } = req.body;
+
+    // Validate input
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ error: "Username and password are required" });
     }
-    
-    const videoFile = req.files['video'][0];
-    const thumbnailFile = req.files['thumbnail'] ? req.files['thumbnail'][0] : null;
-    
-    const videoId = uuidv4();
-    const videoData = {
-      id: videoId,
-      title,
-      description,
-      price: parseFloat(price),
-      type, // 'teaser' or 'premium'
-      filename: videoFile.filename,
-      thumbnail: thumbnailFile ? `/uploads/thumbnails/${thumbnailFile.filename}` : null,
-      uploadedBy,
-      uploadedAt: new Date().toISOString(),
-      views: 0
-    };
-    
-    videos.set(videoId, videoData);
-    
-    res.json({ success: true, video: videoData });
-  } catch (error) {
-    console.error('Upload error:', error);
-    res.status(500).json({ error: 'Failed to upload video' });
-  }
-});
 
-// Track video view
-app.post('/api/videos/:id/view', (req, res) => {
-  const videoId = req.params.id;
-  const video = videos.get(videoId);
-  
-  if (video) {
-    video.views = (video.views || 0) + 1;
-    videos.set(videoId, video);
-  }
-  
-  res.json({ success: true });
-});
+    // Find user
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.username, username))
+      .limit(1);
 
-// Create payment intent for video purchase
-app.post('/api/create-payment-intent', async (req, res) => {
-  try {
-    const { amount, videoId, userId } = req.body;
-    
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(amount * 100), // Convert to cents
-      currency: 'usd',
-      metadata: {
-        videoId,
-        userId
-      }
-    });
-    
-    res.json({ clientSecret: paymentIntent.client_secret });
-  } catch (error) {
-    console.error('Payment intent error:', error);
-    res.status(500).json({ error: 'Failed to create payment intent' });
-  }
-});
-
-// Webhook to handle successful payments
-app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
-  const sig = req.headers['stripe-signature'];
-  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  
-  let event;
-  
-  try {
-    if (endpointSecret) {
-      event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
-    } else {
-      // For testing without webhook secret
-      event = JSON.parse(req.body.toString());
-    }
-  } catch (err) {
-    console.error('Webhook signature verification failed:', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
-  
-  // Handle the event
-  if (event.type === 'payment_intent.succeeded') {
-    const paymentIntent = event.data.object;
-    const { videoId, userId } = paymentIntent.metadata;
-    
-    // Record the purchase
-    const purchases = userPurchases.get(userId) || [];
-    if (!purchases.includes(videoId)) {
-      purchases.push(videoId);
-      userPurchases.set(userId, purchases);
-    }
-    
-    console.log(`User ${userId} purchased video ${videoId}`);
-  }
-  
-  res.json({ received: true });
-});
-
-// Socket.IO connection handling
-io.on('connection', (socket) => {
-  console.log('User connected:', socket.id);
-
-  // Handle user authentication
-  socket.on('authenticate', (userData) => {
-    const username = userData.username;
-    
-    // Check if user requires 2FA
-    if (twoFAUsers.includes(username)) {
-      if (!userData.twoFAToken) {
-        socket.emit('require2FA', { username });
-        return;
-      }
-      
-      // Verify 2FA token
-      const secret = twoFASecrets.get(username);
-      if (!secret) {
-        socket.emit('error', '2FA configuration error');
-        return;
-      }
-      
-      const verified = speakeasy.totp.verify({
-        secret: secret.base32,
-        encoding: 'base32',
-        token: userData.twoFAToken,
-        window: 1
-      });
-      
-      if (!verified) {
-        socket.emit('error', 'Invalid 2FA code');
-        return;
-      }
-    }
-    
-    const user = {
-      id: socket.id,
-      username: username,
-      room: null
-    };
-    users.set(socket.id, user);
-    socket.emit('authenticated', { userId: socket.id, username: username });
-    console.log(`User ${username} authenticated with ID: ${socket.id}`);
-  });
-
-  // Handle joining a room
-  socket.on('joinRoom', (roomData) => {
-    const user = users.get(socket.id);
     if (!user) {
-      socket.emit('error', 'Please authenticate first');
-      return;
+      return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    const roomId = roomData.roomId;
-    const roomPassword = roomData.password;
+    // Verify password
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
 
-    // Create room if it doesn't exist
-    if (!rooms.has(roomId)) {
-      rooms.set(roomId, {
-        id: roomId,
-        password: roomPassword,
-        users: new Set(),
-        messages: []
+    // Generate JWT token
+    const token = jwt.sign(
+      { userId: user.id, username: user.username },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        isCreator: user.isCreator,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({ error: "Failed to login" });
+  }
+});
+
+// Verify token endpoint
+app.get("/api/auth/verify", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "No token provided" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Get updated user info
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.id, decoded.userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({
+      valid: true,
+      user: {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        isCreator: user.isCreator,
+      },
+    });
+  } catch (error) {
+    res.status(401).json({ valid: false, error: "Invalid token" });
+  }
+});
+
+// ==================== Room Management Endpoints ====================
+
+// Create room endpoint
+app.post("/api/rooms/create", async (req, res) => {
+  try {
+    const { name, password, isPublic, description } = req.body;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Check if room name exists
+    const existingRoom = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.name, name))
+      .limit(1);
+
+    if (existingRoom.length > 0) {
+      return res.status(409).json({ error: "Room name already exists" });
+    }
+
+    // Hash room password if provided
+    const hashedPassword = password ? await bcrypt.hash(password, 10) : null;
+
+    // Create room
+    const [newRoom] = await db
+      .insert(schema.rooms)
+      .values({
+        name,
+        password: hashedPassword,
+        isPublic: isPublic !== false,
+        ownerId: decoded.userId,
+        description,
+      })
+      .returning();
+
+    res.json({
+      success: true,
+      room: {
+        id: newRoom.id,
+        name: newRoom.name,
+        isPublic: newRoom.isPublic,
+        description: newRoom.description,
+      },
+    });
+  } catch (error) {
+    console.error("Room creation error:", error);
+    res.status(500).json({ error: "Failed to create room" });
+  }
+});
+
+// Get public rooms
+app.get("/api/rooms/public", async (req, res) => {
+  try {
+    const publicRooms = await db
+      .select({
+        id: schema.rooms.id,
+        name: schema.rooms.name,
+        description: schema.rooms.description,
+        memberCount: db.$count(
+          schema.roomMemberships,
+          eq(schema.roomMemberships.roomId, schema.rooms.id),
+        ),
+      })
+      .from(schema.rooms)
+      .where(eq(schema.rooms.isPublic, true));
+
+    res.json(publicRooms);
+  } catch (error) {
+    console.error("Error fetching public rooms:", error);
+    res.status(500).json({ error: "Failed to fetch rooms" });
+  }
+});
+
+// Join room endpoint
+app.post("/api/rooms/join", async (req, res) => {
+  try {
+    const { roomName, roomPassword } = req.body;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Find room
+    const [room] = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.name, roomName))
+      .limit(1);
+
+    if (!room) {
+      return res.status(404).json({ error: "Room not found" });
+    }
+
+    // Check room password if required
+    if (room.password) {
+      if (!roomPassword) {
+        return res.status(401).json({ error: "Room password required" });
+      }
+      const isValidPassword = await bcrypt.compare(roomPassword, room.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Invalid room password" });
+      }
+    }
+
+    // Add user to room if not already a member
+    const existingMembership = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, room.id),
+        ),
+      )
+      .limit(1);
+
+    if (existingMembership.length === 0) {
+      await db.insert(schema.roomMemberships).values({
+        userId: decoded.userId,
+        roomId: room.id,
       });
+    } else {
+      // Update last active
+      await db
+        .update(schema.roomMemberships)
+        .set({ lastActive: new Date() })
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, decoded.userId),
+            eq(schema.roomMemberships.roomId, room.id),
+          ),
+        );
     }
 
-    const room = rooms.get(roomId);
-
-    // Check password for existing rooms
-    if (room.password !== roomPassword) {
-      socket.emit('error', 'Incorrect room password');
-      return;
-    }
-
-    // Leave previous room if any
-    if (user.room) {
-      socket.leave(user.room);
-      const prevRoom = rooms.get(user.room);
-      if (prevRoom) {
-        prevRoom.users.delete(socket.id);
-        socket.to(user.room).emit('userLeft', { username: user.username });
-      }
-    }
-
-    // Join new room
-    socket.join(roomId);
-    user.room = roomId;
-    room.users.add(socket.id);
-
-    // Send room history to the user
-    socket.emit('roomJoined', {
-      roomId: roomId,
-      messages: room.messages,
-      users: Array.from(room.users).map(id => users.get(id)?.username).filter(Boolean)
+    res.json({
+      success: true,
+      room: {
+        id: room.id,
+        name: room.name,
+        description: room.description,
+      },
     });
+  } catch (error) {
+    console.error("Room join error:", error);
+    res.status(500).json({ error: "Failed to join room" });
+  }
+});
 
-    // Notify others in the room
-    socket.to(roomId).emit('userJoined', { username: user.username });
-    console.log(`User ${user.username} joined room: ${roomId}`);
-  });
+// Get user's rooms
+app.get("/api/rooms/my-rooms", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
 
-  // Handle sending messages
-  socket.on('sendMessage', (messageData) => {
-    const user = users.get(socket.id);
-    if (!user || !user.room) {
-      socket.emit('error', 'Please join a room first');
-      return;
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
     }
 
-    const message = {
-      id: uuidv4(),
-      username: user.username,
-      text: messageData.text,
-      timestamp: new Date().toISOString()
-    };
+    const decoded = jwt.verify(token, JWT_SECRET);
 
-    const room = rooms.get(user.room);
-    if (room) {
-      room.messages.push(message);
-      // Keep only last 100 messages
-      if (room.messages.length > 100) {
-        room.messages = room.messages.slice(-100);
+    const userRooms = await db
+      .select({
+        id: schema.rooms.id,
+        name: schema.rooms.name,
+        description: schema.rooms.description,
+        isPublic: schema.rooms.isPublic,
+        lastActive: schema.roomMemberships.lastActive,
+      })
+      .from(schema.roomMemberships)
+      .innerJoin(
+        schema.rooms,
+        eq(schema.roomMemberships.roomId, schema.rooms.id),
+      )
+      .where(eq(schema.roomMemberships.userId, decoded.userId))
+      .orderBy(schema.roomMemberships.lastActive);
+
+    res.json(userRooms);
+  } catch (error) {
+    console.error("Error fetching user rooms:", error);
+    res.status(500).json({ error: "Failed to fetch rooms" });
+  }
+});
+
+// Get room messages
+app.get("/api/rooms/:roomId/messages", async (req, res) => {
+  try {
+    const { roomId } = req.params;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Check if user is member of room
+    const membership = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, parseInt(roomId)),
+        ),
+      )
+      .limit(1);
+
+    if (membership.length === 0) {
+      return res.status(403).json({ error: "Not a member of this room" });
+    }
+
+    // Get recent messages
+    const messages = await db
+      .select({
+        id: schema.messages.id,
+        content: schema.messages.content,
+        timestamp: schema.messages.timestamp,
+        username: schema.users.username,
+        displayName: schema.users.displayName,
+      })
+      .from(schema.messages)
+      .innerJoin(schema.users, eq(schema.messages.userId, schema.users.id))
+      .where(eq(schema.messages.roomId, parseInt(roomId)))
+      .orderBy(schema.messages.timestamp)
+      .limit(100);
+
+    res.json(messages);
+  } catch (error) {
+    console.error("Error fetching messages:", error);
+    res.status(500).json({ error: "Failed to fetch messages" });
+  }
+});
+
+// ==================== Socket.io Chat System ====================
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("authenticate", async (data) => {
+    try {
+      const { token } = data;
+
+      if (!token) {
+        socket.emit("auth_error", { message: "No token provided" });
+        return;
       }
-    }
 
-    // Send message to all users in the room
-    io.to(user.room).emit('newMessage', message);
-    console.log(`Message sent in room ${user.room} by ${user.username}: ${messageData.text}`);
-  });
+      const decoded = jwt.verify(token, JWT_SECRET);
 
-  // Handle typing indicators
-  socket.on('typing', () => {
-    const user = users.get(socket.id);
-    if (user && user.room) {
-      socket.to(user.room).emit('userTyping', { username: user.username });
-    }
-  });
+      // Get user info
+      const [user] = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, decoded.userId))
+        .limit(1);
 
-  socket.on('stopTyping', () => {
-    const user = users.get(socket.id);
-    if (user && user.room) {
-      socket.to(user.room).emit('userStoppedTyping', { username: user.username });
-    }
-  });
+      if (!user) {
+        socket.emit("auth_error", { message: "User not found" });
+        return;
+      }
 
-  // Video call signaling handlers
-  socket.on('startVideoCall', () => {
-    const user = users.get(socket.id);
-    if (!user || !user.room) {
-      socket.emit('error', 'Please join a room first');
-      return;
-    }
-
-    const roomId = user.room;
-    if (!activeCalls.has(roomId)) {
-      activeCalls.set(roomId, {
-        roomId: roomId,
-        participants: new Set(),
-        startedBy: user.username,
-        startedAt: new Date().toISOString()
+      // Store user info
+      activeUsers.set(socket.id, {
+        userId: user.id,
+        username: user.username,
+        displayName: user.displayName,
       });
+
+      socket.emit("authenticated", {
+        username: user.username,
+        displayName: user.displayName,
+      });
+    } catch (error) {
+      console.error("Socket authentication error:", error);
+      socket.emit("auth_error", { message: "Invalid token" });
     }
-
-    const call = activeCalls.get(roomId);
-    call.participants.add(socket.id);
-
-    // Notify all users in the room about the video call
-    io.to(roomId).emit('videoCallStarted', {
-      startedBy: user.username,
-      participants: Array.from(call.participants).map(id => users.get(id)?.username).filter(Boolean)
-    });
-
-    console.log(`Video call started in room ${roomId} by ${user.username}`);
   });
 
-  socket.on('joinVideoCall', () => {
-    const user = users.get(socket.id);
-    if (!user || !user.room) {
-      socket.emit('error', 'Please join a room first');
-      return;
-    }
+  socket.on("join_room", async (data) => {
+    try {
+      const { roomId } = data;
+      const userInfo = activeUsers.get(socket.id);
 
-    const roomId = user.room;
-    const call = activeCalls.get(roomId);
-    if (!call) {
-      socket.emit('error', 'No active video call in this room');
-      return;
-    }
-
-    call.participants.add(socket.id);
-    
-    // Notify existing participants about new joiner
-    socket.to(roomId).emit('userJoinedCall', { username: user.username, socketId: socket.id });
-    
-    // Send current participants to the new joiner
-    socket.emit('callParticipants', {
-      participants: Array.from(call.participants)
-        .filter(id => id !== socket.id)
-        .map(id => ({ socketId: id, username: users.get(id)?.username }))
-        .filter(p => p.username)
-    });
-
-    console.log(`${user.username} joined video call in room ${roomId}`);
-  });
-
-  socket.on('leaveVideoCall', () => {
-    const user = users.get(socket.id);
-    if (!user || !user.room) return;
-
-    const roomId = user.room;
-    const call = activeCalls.get(roomId);
-    if (call) {
-      call.participants.delete(socket.id);
-      socket.to(roomId).emit('userLeftCall', { username: user.username, socketId: socket.id });
-
-      // End call if no participants left
-      if (call.participants.size === 0) {
-        activeCalls.delete(roomId);
-        io.to(roomId).emit('videoCallEnded');
-        console.log(`Video call ended in room ${roomId} (no participants)`);
+      if (!userInfo) {
+        socket.emit("error", { message: "Not authenticated" });
+        return;
       }
-    }
-  });
 
-  // WebRTC signaling (with room validation)
-  socket.on('webrtc-offer', (data) => {
-    const user = users.get(socket.id);
-    const targetUser = users.get(data.target);
-    
-    // Validate both users are in the same room and in an active call
-    if (user && targetUser && user.room === targetUser.room && user.room) {
-      const call = activeCalls.get(user.room);
-      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
-        socket.to(data.target).emit('webrtc-offer', {
-          offer: data.offer,
-          caller: socket.id
-        });
+      // Check membership
+      const membership = await db
+        .select()
+        .from(schema.roomMemberships)
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, userInfo.userId),
+            eq(schema.roomMemberships.roomId, roomId),
+          ),
+        )
+        .limit(1);
+
+      if (membership.length === 0) {
+        socket.emit("error", { message: "Not a member of this room" });
+        return;
       }
-    }
-  });
 
-  socket.on('webrtc-answer', (data) => {
-    const user = users.get(socket.id);
-    const targetUser = users.get(data.target);
-    
-    // Validate both users are in the same room and in an active call
-    if (user && targetUser && user.room === targetUser.room && user.room) {
-      const call = activeCalls.get(user.room);
-      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
-        socket.to(data.target).emit('webrtc-answer', {
-          answer: data.answer,
-          answerer: socket.id
-        });
-      }
-    }
-  });
-
-  socket.on('webrtc-ice-candidate', (data) => {
-    const user = users.get(socket.id);
-    const targetUser = users.get(data.target);
-    
-    // Validate both users are in the same room and in an active call
-    if (user && targetUser && user.room === targetUser.room && user.room) {
-      const call = activeCalls.get(user.room);
-      if (call && call.participants.has(socket.id) && call.participants.has(data.target)) {
-        socket.to(data.target).emit('webrtc-ice-candidate', {
-          candidate: data.candidate,
-          sender: socket.id
-        });
-      }
-    }
-  });
-
-  // Handle disconnection
-  socket.on('disconnect', () => {
-    const user = users.get(socket.id);
-    if (user) {
-      if (user.room) {
-        const room = rooms.get(user.room);
-        if (room) {
-          room.users.delete(socket.id);
-          socket.to(user.room).emit('userLeft', { username: user.username });
-          
-          // Clean up video call if user was participating
-          const call = activeCalls.get(user.room);
-          if (call && call.participants.has(socket.id)) {
-            call.participants.delete(socket.id);
-            socket.to(user.room).emit('userLeftCall', { username: user.username, socketId: socket.id });
-            
-            // End call if no participants left
-            if (call.participants.size === 0) {
-              activeCalls.delete(user.room);
-              socket.to(user.room).emit('videoCallEnded');
-              console.log(`Video call ended in room ${user.room} (user disconnected)`);
-            }
-          }
-          
-          // Clean up empty rooms
-          if (room.users.size === 0) {
-            rooms.delete(user.room);
-            activeCalls.delete(user.room); // Also clean up any call data
-            console.log(`Room ${user.room} deleted (empty)`);
+      // Leave previous room if any
+      if (userInfo.roomId) {
+        socket.leave(`room_${userInfo.roomId}`);
+        const roomSockets = activeRooms.get(userInfo.roomId);
+        if (roomSockets) {
+          roomSockets.delete(socket.id);
+          if (roomSockets.size === 0) {
+            activeRooms.delete(userInfo.roomId);
           }
         }
       }
-      users.delete(socket.id);
-      console.log(`User ${user.username} disconnected`);
+
+      // Join new room
+      socket.join(`room_${roomId}`);
+      userInfo.roomId = roomId;
+
+      // Track active room
+      if (!activeRooms.has(roomId)) {
+        activeRooms.set(roomId, new Set());
+      }
+      activeRooms.get(roomId).add(socket.id);
+
+      // Update last active
+      await db
+        .update(schema.roomMemberships)
+        .set({ lastActive: new Date() })
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, userInfo.userId),
+            eq(schema.roomMemberships.roomId, roomId),
+          ),
+        );
+
+      // Notify room
+      io.to(`room_${roomId}`).emit("user_joined", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+
+      // Send room info and active users
+      const roomUsers = [];
+      const roomSockets = activeRooms.get(roomId);
+      if (roomSockets) {
+        for (const socketId of roomSockets) {
+          const user = activeUsers.get(socketId);
+          if (user) {
+            roomUsers.push({
+              username: user.username,
+              displayName: user.displayName,
+            });
+          }
+        }
+      }
+
+      socket.emit("room_joined", {
+        roomId,
+        users: roomUsers,
+      });
+    } catch (error) {
+      console.error("Join room error:", error);
+      socket.emit("error", { message: "Failed to join room" });
     }
+  });
+
+  socket.on("send_message", async (data) => {
+    try {
+      const { message } = data;
+      const userInfo = activeUsers.get(socket.id);
+
+      if (!userInfo || !userInfo.roomId) {
+        socket.emit("error", { message: "Not in a room" });
+        return;
+      }
+
+      // Save message to database
+      const [savedMessage] = await db
+        .insert(schema.messages)
+        .values({
+          roomId: userInfo.roomId,
+          userId: userInfo.userId,
+          content: message,
+        })
+        .returning();
+
+      // Broadcast message to room
+      io.to(`room_${userInfo.roomId}`).emit("new_message", {
+        id: savedMessage.id,
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+        content: message,
+        timestamp: savedMessage.timestamp,
+      });
+    } catch (error) {
+      console.error("Send message error:", error);
+      socket.emit("error", { message: "Failed to send message" });
+    }
+  });
+
+  socket.on("disconnect", () => {
+    const userInfo = activeUsers.get(socket.id);
+
+    if (userInfo && userInfo.roomId) {
+      io.to(`room_${userInfo.roomId}`).emit("user_left", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+
+      const roomSockets = activeRooms.get(userInfo.roomId);
+      if (roomSockets) {
+        roomSockets.delete(socket.id);
+        if (roomSockets.size === 0) {
+          activeRooms.delete(userInfo.roomId);
+        }
+      }
+    }
+
+    activeUsers.delete(socket.id);
+    console.log("User disconnected:", socket.id);
   });
 });
 
+// ==================== Existing endpoints for videos ====================
+
+// Get Stripe public key
+app.get("/api/stripe-key", (req, res) => {
+  res.json({
+    publishableKey:
+      process.env.STRIPE_PUBLISHABLE_KEY || "pk_test_YOUR_KEY_HERE",
+  });
+});
+
+// Health check
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Serve the main page
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// Start server
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Chat With me if you wanna see... Server running on port ${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
   console.log(`Access the chat at: http://localhost:${PORT}`);
 });
+
+module.exports = { app, server };

@@ -1,0 +1,680 @@
+const express = require("express");
+const http = require("http");
+const socketIo = require("socket.io");
+const cors = require("cors");
+const path = require("path");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { Pool } = require("@neondatabase/serverless");
+const { drizzle } = require("drizzle-orm/neon-serverless");
+const { eq, and, or } = require("drizzle-orm");
+const stripe = require("stripe")(
+  process.env.STRIPE_SECRET_KEY || "sk_test_YOUR_KEY_HERE",
+);
+const multer = require("multer");
+const fs = require("fs").promises;
+const { v4: uuidv4 } = require("uuid");
+
+// Import schema
+const schema = require("./shared/schema");
+
+// Initialize database
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const db = drizzle(pool, { schema });
+
+// JWT Secret
+const JWT_SECRET =
+  process.env.JWT_SECRET || "your-secret-key-change-in-production";
+
+const app = express();
+const server = http.createServer(app);
+const io = socketIo(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
+app.use("/uploads", express.static(path.join(__dirname, "public/uploads")));
+
+// Store for active socket connections
+const activeUsers = new Map(); // socketId -> { userId, username, roomId }
+const activeRooms = new Map(); // roomId -> Set of socket IDs
+
+// Multer configuration for file uploads
+const storage = multer.diskStorage({
+  destination: async (req, file, cb) => {
+    const dir =
+      file.fieldname === "video"
+        ? "public/uploads/videos"
+        : "public/uploads/thumbnails";
+    await fs.mkdir(dir, { recursive: true }).catch((err) => {});
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = `${Date.now()}-${uuidv4()}${path.extname(file.originalname)}`;
+    cb(null, uniqueName);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 500 * 1024 * 1024, // 500MB limit for videos
+  },
+});
+
+// ==================== Authentication Endpoints ====================
+
+// Register endpoint
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const { username, password, displayName } = req.body;
+
+    // Validate input
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ error: "Username and password are required" });
+    }
+
+    // Check if user exists
+    const existingUser = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.username, username))
+      .limit(1);
+
+    if (existingUser.length > 0) {
+      return res.status(409).json({ error: "Username already exists" });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create user
+    const [newUser] = await db
+      .insert(schema.users)
+      .values({
+        username,
+        password: hashedPassword,
+        displayName: displayName || username,
+        isCreator: false,
+      })
+      .returning();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { userId: newUser.id, username: newUser.username },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    res.json({
+      success: true,
+      user: {
+        id: newUser.id,
+        username: newUser.username,
+        displayName: newUser.displayName,
+        isCreator: newUser.isCreator,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error("Registration error:", error);
+    res.status(500).json({ error: "Failed to register user" });
+  }
+});
+
+// Login endpoint
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    // Validate input
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ error: "Username and password are required" });
+    }
+
+    // Find user
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.username, username))
+      .limit(1);
+
+    if (!user) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
+
+    // Verify password
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { userId: user.id, username: user.username },
+      JWT_SECRET,
+      { expiresIn: "7d" },
+    );
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        isCreator: user.isCreator,
+      },
+      token,
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({ error: "Failed to login" });
+  }
+});
+
+// Verify token endpoint
+app.get("/api/auth/verify", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "No token provided" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Get updated user info
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.id, decoded.userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({
+      valid: true,
+      user: {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        isCreator: user.isCreator,
+      },
+    });
+  } catch (error) {
+    res.status(401).json({ valid: false, error: "Invalid token" });
+  }
+});
+
+// ==================== Room Management Endpoints ====================
+
+// Create room endpoint
+app.post("/api/rooms/create", async (req, res) => {
+  try {
+    const { name, password, isPublic, description } = req.body;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Check if room name exists
+    const existingRoom = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.name, name))
+      .limit(1);
+
+    if (existingRoom.length > 0) {
+      return res.status(409).json({ error: "Room name already exists" });
+    }
+
+    // Hash room password if provided
+    const hashedPassword = password ? await bcrypt.hash(password, 10) : null;
+
+    // Create room
+    const [newRoom] = await db
+      .insert(schema.rooms)
+      .values({
+        name,
+        password: hashedPassword,
+        isPublic: isPublic !== false,
+        ownerId: decoded.userId,
+        description,
+      })
+      .returning();
+
+    res.json({
+      success: true,
+      room: {
+        id: newRoom.id,
+        name: newRoom.name,
+        isPublic: newRoom.isPublic,
+        description: newRoom.description,
+      },
+    });
+  } catch (error) {
+    console.error("Room creation error:", error);
+    res.status(500).json({ error: "Failed to create room" });
+  }
+});
+
+// Get public rooms
+app.get("/api/rooms/public", async (req, res) => {
+  try {
+    const publicRooms = await db
+      .select({
+        id: schema.rooms.id,
+        name: schema.rooms.name,
+        description: schema.rooms.description,
+        memberCount: db.$count(
+          schema.roomMemberships,
+          eq(schema.roomMemberships.roomId, schema.rooms.id),
+        ),
+      })
+      .from(schema.rooms)
+      .where(eq(schema.rooms.isPublic, true));
+
+    res.json(publicRooms);
+  } catch (error) {
+    console.error("Error fetching public rooms:", error);
+    res.status(500).json({ error: "Failed to fetch rooms" });
+  }
+});
+
+// Join room endpoint
+app.post("/api/rooms/join", async (req, res) => {
+  try {
+    const { roomName, roomPassword } = req.body;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Find room
+    const [room] = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.name, roomName))
+      .limit(1);
+
+    if (!room) {
+      return res.status(404).json({ error: "Room not found" });
+    }
+
+    // Check room password if required
+    if (room.password) {
+      if (!roomPassword) {
+        return res.status(401).json({ error: "Room password required" });
+      }
+      const isValidPassword = await bcrypt.compare(roomPassword, room.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Invalid room password" });
+      }
+    }
+
+    // Add user to room if not already a member
+    const existingMembership = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, room.id),
+        ),
+      )
+      .limit(1);
+
+    if (existingMembership.length === 0) {
+      await db.insert(schema.roomMemberships).values({
+        userId: decoded.userId,
+        roomId: room.id,
+      });
+    } else {
+      // Update last active
+      await db
+        .update(schema.roomMemberships)
+        .set({ lastActive: new Date() })
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, decoded.userId),
+            eq(schema.roomMemberships.roomId, room.id),
+          ),
+        );
+    }
+
+    res.json({
+      success: true,
+      room: {
+        id: room.id,
+        name: room.name,
+        description: room.description,
+      },
+    });
+  } catch (error) {
+    console.error("Room join error:", error);
+    res.status(500).json({ error: "Failed to join room" });
+  }
+});
+
+// Get user's rooms
+app.get("/api/rooms/my-rooms", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    const userRooms = await db
+      .select({
+        id: schema.rooms.id,
+        name: schema.rooms.name,
+        description: schema.rooms.description,
+        isPublic: schema.rooms.isPublic,
+        lastActive: schema.roomMemberships.lastActive,
+      })
+      .from(schema.roomMemberships)
+      .innerJoin(
+        schema.rooms,
+        eq(schema.roomMemberships.roomId, schema.rooms.id),
+      )
+      .where(eq(schema.roomMemberships.userId, decoded.userId))
+      .orderBy(schema.roomMemberships.lastActive);
+
+    res.json(userRooms);
+  } catch (error) {
+    console.error("Error fetching user rooms:", error);
+    res.status(500).json({ error: "Failed to fetch rooms" });
+  }
+});
+
+// Get room messages
+app.get("/api/rooms/:roomId/messages", async (req, res) => {
+  try {
+    const { roomId } = req.params;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Check if user is member of room
+    const membership = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, parseInt(roomId)),
+        ),
+      )
+      .limit(1);
+
+    if (membership.length === 0) {
+      return res.status(403).json({ error: "Not a member of this room" });
+    }
+
+    // Get recent messages
+    const messages = await db
+      .select({
+        id: schema.messages.id,
+        content: schema.messages.content,
+        timestamp: schema.messages.timestamp,
+        username: schema.users.username,
+        displayName: schema.users.displayName,
+      })
+      .from(schema.messages)
+      .innerJoin(schema.users, eq(schema.messages.userId, schema.users.id))
+      .where(eq(schema.messages.roomId, parseInt(roomId)))
+      .orderBy(schema.messages.timestamp)
+      .limit(100);
+
+    res.json(messages);
+  } catch (error) {
+    console.error("Error fetching messages:", error);
+    res.status(500).json({ error: "Failed to fetch messages" });
+  }
+});
+
+// ==================== Socket.io Chat System ====================
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("authenticate", async (data) => {
+    try {
+      const { token } = data;
+
+      if (!token) {
+        socket.emit("auth_error", { message: "No token provided" });
+        return;
+      }
+
+      const decoded = jwt.verify(token, JWT_SECRET);
+
+      // Get user info
+      const [user] = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, decoded.userId))
+        .limit(1);
+
+      if (!user) {
+        socket.emit("auth_error", { message: "User not found" });
+        return;
+      }
+
+      // Store user info
+      activeUsers.set(socket.id, {
+        userId: user.id,
+        username: user.username,
+        displayName: user.displayName,
+      });
+
+      socket.emit("authenticated", {
+        username: user.username,
+        displayName: user.displayName,
+      });
+    } catch (error) {
+      console.error("Socket authentication error:", error);
+      socket.emit("auth_error", { message: "Invalid token" });
+    }
+  });
+
+  socket.on("join_room", async (data) => {
+    try {
+      const { roomId } = data;
+      const userInfo = activeUsers.get(socket.id);
+
+      if (!userInfo) {
+        socket.emit("error", { message: "Not authenticated" });
+        return;
+      }
+
+      // Check membership
+      const membership = await db
+        .select()
+        .from(schema.roomMemberships)
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, userInfo.userId),
+            eq(schema.roomMemberships.roomId, roomId),
+          ),
+        )
+        .limit(1);
+
+      if (membership.length === 0) {
+        socket.emit("error", { message: "Not a member of this room" });
+        return;
+      }
+
+      // Leave previous room if any
+      if (userInfo.roomId) {
+        socket.leave(`room_${userInfo.roomId}`);
+        const roomSockets = activeRooms.get(userInfo.roomId);
+        if (roomSockets) {
+          roomSockets.delete(socket.id);
+          if (roomSockets.size === 0) {
+            activeRooms.delete(userInfo.roomId);
+          }
+        }
+      }
+
+      // Join new room
+      socket.join(`room_${roomId}`);
+      userInfo.roomId = roomId;
+
+      // Track active room
+      if (!activeRooms.has(roomId)) {
+        activeRooms.set(roomId, new Set());
+      }
+      activeRooms.get(roomId).add(socket.id);
+
+      // Update last active
+      await db
+        .update(schema.roomMemberships)
+        .set({ lastActive: new Date() })
+        .where(
+          and(
+            eq(schema.roomMemberships.userId, userInfo.userId),
+            eq(schema.roomMemberships.roomId, roomId),
+          ),
+        );
+
+      // Notify room
+      io.to(`room_${roomId}`).emit("user_joined", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+
+      // Send room info and active users
+      const roomUsers = [];
+      const roomSockets = activeRooms.get(roomId);
+      if (roomSockets) {
+        for (const socketId of roomSockets) {
+          const user = activeUsers.get(socketId);
+          if (user) {
+            roomUsers.push({
+              username: user.username,
+              displayName: user.displayName,
+            });
+          }
+        }
+      }
+
+      socket.emit("room_joined", {
+        roomId,
+        users: roomUsers,
+      });
+    } catch (error) {
+      console.error("Join room error:", error);
+      socket.emit("error", { message: "Failed to join room" });
+    }
+  });
+
+  socket.on("send_message", async (data) => {
+    try {
+      const { message } = data;
+      const userInfo = activeUsers.get(socket.id);
+
+      if (!userInfo || !userInfo.roomId) {
+        socket.emit("error", { message: "Not in a room" });
+        return;
+      }
+
+      // Save message to database
+      const [savedMessage] = await db
+        .insert(schema.messages)
+        .values({
+          roomId: userInfo.roomId,
+          userId: userInfo.userId,
+          content: message,
+        })
+        .returning();
+
+      // Broadcast message to room
+      io.to(`room_${userInfo.roomId}`).emit("new_message", {
+        id: savedMessage.id,
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+        content: message,
+        timestamp: savedMessage.timestamp,
+      });
+    } catch (error) {
+      console.error("Send message error:", error);
+      socket.emit("error", { message: "Failed to send message" });
+    }
+  });
+
+  socket.on("disconnect", () => {
+    const userInfo = activeUsers.get(socket.id);
+
+    if (userInfo && userInfo.roomId) {
+      io.to(`room_${userInfo.roomId}`).emit("user_left", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+
+      const roomSockets = activeRooms.get(userInfo.roomId);
+      if (roomSockets) {
+        roomSockets.delete(socket.id);
+        if (roomSockets.size === 0) {
+          activeRooms.delete(userInfo.roomId);
+        }
+      }
+    }
+
+    activeUsers.delete(socket.id);
+    console.log("User disconnected:", socket.id);
+  });
+});
+
+// ==================== Existing endpoints for videos ====================
+
+// Get Stripe public key
+app.get("/api/stripe-key", (req, res) => {
+  res.json({
+    publishableKey:
+      process.env.STRIPE_PUBLISHABLE_KEY || "pk_test_YOUR_KEY_HERE",
+  });
+});
+
+// Health check
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Serve the main page
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// Start server
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Access the chat at: http://localhost:${PORT}`);
+});
+
+module.exports = { app, server };
