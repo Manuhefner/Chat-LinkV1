@@ -5,8 +5,8 @@ const cors = require("cors");
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { Pool } = require("@neondatabase/serverless");
-const { drizzle } = require("drizzle-orm/neon-serverless");
+const { neon } = require("@neondatabase/serverless");
+const { drizzle } = require("drizzle-orm/neon-http");
 const { eq, and, or } = require("drizzle-orm");
 const stripe = require("stripe")(
   process.env.STRIPE_SECRET_KEY || "sk_test_YOUR_KEY_HERE",
@@ -19,8 +19,8 @@ const { v4: uuidv4 } = require("uuid");
 const schema = require("./shared/schema");
 
 // Initialize database
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const db = drizzle(pool, { schema });
+const sql = neon(process.env.DATABASE_URL);
+const db = drizzle(sql, { schema });
 
 // JWT Secret
 const JWT_SECRET =
