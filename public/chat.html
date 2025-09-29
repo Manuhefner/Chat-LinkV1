@@ -331,7 +331,7 @@
 
         // Redirect if not authenticated
         if (!authToken || !currentUser.id || !currentRoom.id) {
-            window.location.href = '/';
+            window.location.href = '/login.html';
         }
 
         // Initialize socket connection
@@ -369,7 +369,7 @@
         socket.on('auth_error', (data) => {
             alert('Authentication failed. Please login again.');
             localStorage.clear();
-            window.location.href = '/';
+            window.location.href = '/login.html';
         });
 
         socket.on('room_joined', (data) => {
@@ -479,12 +479,12 @@
         });
 
         document.getElementById('switchRoomBtn').addEventListener('click', () => {
-            window.location.href = '/';
+            window.location.href = '/login.html';
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             localStorage.clear();
-            window.location.href = '/';
+            window.location.href = '/login.html';
         });
 
         // Helper function to escape HTML

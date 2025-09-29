@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Chat - Login</title>
+    <title>Welcome - Secure Chat</title>
     <style>
         * {
             margin: 0;
@@ -13,698 +13,373 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
         }
 
-        .container {
+        /* Video Background */
+        .video-background {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translateX(-50%) translateY(-50%);
+            z-index: -2;
+            filter: brightness(0.7);
+        }
+
+        /* Dark overlay for better text visibility */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(102, 126, 234, 0.3) 0%,
+                rgba(118, 75, 162, 0.3) 50%,
+                rgba(0, 0, 0, 0.5) 100%
+            );
+            z-index: -1;
+        }
+
+        /* Animated gradient background (fallback when no video) */
+        .gradient-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -3;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Main Content Container */
+        .content-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            z-index: 1;
+            position: relative;
             padding: 20px;
         }
 
-        .auth-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-
-        .auth-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        .auth-header h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .auth-header p {
-            opacity: 0.9;
-            font-size: 14px;
-        }
-
-        .auth-body {
-            padding: 30px;
-        }
-
-        .tab-buttons {
-            display: flex;
-            gap: 10px;
+        /* Logo/Icon Animation */
+        .logo-container {
             margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
         }
 
-        .tab-btn {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid #667eea;
-            background: white;
-            color: #667eea;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
         }
 
-        .tab-btn.active {
-            background: #667eea;
-            color: white;
+        .logo {
+            font-size: 80px;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
         }
 
-        .form-group {
+        /* Welcome Text */
+        .welcome-text {
             margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out;
         }
 
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
+        .welcome-text h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .welcome-text p {
+            font-size: 20px;
+            font-weight: 300;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Feature list */
+        .features {
+            display: flex;
+            gap: 40px;
+            margin: 40px 0;
+            animation: fadeInUp 1s ease-out 0.2s both;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .feature-text {
             font-size: 14px;
+            opacity: 0.9;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
         }
 
-        .form-input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 14px;
+        /* Continue Button */
+        .continue-btn {
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 600;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
+            border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
-            margin-top: 10px;
+            animation: fadeInUp 1s ease-out 0.4s both, pulse 2s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        .continue-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
         }
 
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+        .continue-btn:hover:before {
+            left: 100%;
         }
 
-        .error-message {
-            color: #e74c3c;
-            font-size: 14px;
-            margin-top: 10px;
-            padding: 10px;
-            background: #ffebee;
-            border-radius: 5px;
-            display: none;
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
         }
 
-        .success-message {
-            color: #27ae60;
-            font-size: 14px;
-            margin-top: 10px;
-            padding: 10px;
-            background: #e8f5e9;
-            border-radius: 5px;
-            display: none;
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
-        .room-section {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 2px solid #e0e0e0;
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .room-section h3 {
-            margin-bottom: 20px;
-            color: #333;
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
         }
 
-        .room-list {
-            display: grid;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .room-card {
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .room-card:hover {
-            border-color: #667eea;
-            background: #f8f9fa;
-        }
-
-        .room-card.selected {
-            border-color: #667eea;
-            background: linear-gradient(to right, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-        }
-
-        .room-name {
-            font-weight: 600;
-            color: #333;
-        }
-
-        .room-badge {
-            font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 5px;
-            background: #e0e0e0;
-            color: #666;
-        }
-
-        .room-badge.public {
-            background: #e8f5e9;
-            color: #27ae60;
-        }
-
-        .room-badge.private {
-            background: #ffebee;
-            color: #e74c3c;
-        }
-
-        .toggle-section {
-            margin-top: 20px;
-            text-align: center;
-        }
-
-        .toggle-link {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .toggle-link:hover {
-            text-decoration: underline;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .loader {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
             border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
+            animation: float-particle linear infinite;
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        @keyframes float-particle {
+            from {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .welcome-text h1 {
+                font-size: 36px;
+            }
+            
+            .welcome-text p {
+                font-size: 18px;
+            }
+            
+            .features {
+                gap: 20px;
+            }
+            
+            .logo {
+                font-size: 60px;
+            }
+            
+            .continue-btn {
+                padding: 16px 40px;
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-text h1 {
+                font-size: 28px;
+            }
+            
+            .welcome-text p {
+                font-size: 16px;
+            }
+            
+            .feature-icon {
+                font-size: 28px;
+            }
+            
+            .feature-text {
+                font-size: 12px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="auth-container">
-            <div class="auth-header">
-                <h1>🔒 Secure Chat</h1>
-                <p>Private messaging with room-based access control</p>
+    <!-- Animated Gradient Background (shows when video fails to load) -->
+    <div class="gradient-background"></div>
+    
+    <!-- Video Background -->
+    <video class="video-background" autoplay muted loop playsinline>
+        <source src="/background-video.mp4" type="video/mp4">
+        <source src="/background-video.webm" type="video/webm">
+        <!-- Fallback for browsers that don't support video -->
+        Your browser does not support the video tag.
+    </video>
+    
+    <!-- Dark Overlay -->
+    <div class="overlay"></div>
+    
+    <!-- Animated Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Main Content -->
+    <div class="content-container">
+        <div class="logo-container">
+            <div class="logo">🔐</div>
+        </div>
+        
+        <div class="welcome-text">
+            <h1>Welcome to Secure Chat</h1>
+            <p>Experience private, encrypted conversations in a secure environment with room-based access control</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-text">End-to-End Security</div>
             </div>
-            
-            <div class="auth-body">
-                <!-- Tab buttons for Login/Register -->
-                <div class="tab-buttons">
-                    <button class="tab-btn active" id="loginTab">Login</button>
-                    <button class="tab-btn" id="registerTab">Register</button>
-                </div>
-
-                <!-- Login Form -->
-                <div id="loginForm">
-                    <div class="form-group">
-                        <label class="form-label">Username</label>
-                        <input type="text" class="form-input" id="loginUsername" placeholder="Enter your username" autocomplete="username">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
-                    </div>
-                    <button class="submit-btn" id="loginBtn">Login to Account</button>
-                </div>
-
-                <!-- Register Form -->
-                <div id="registerForm" class="hidden">
-                    <div class="form-group">
-                        <label class="form-label">Username</label>
-                        <input type="text" class="form-input" id="registerUsername" placeholder="Choose a username" autocomplete="username">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Display Name</label>
-                        <input type="text" class="form-input" id="registerDisplayName" placeholder="Your display name (optional)">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input type="password" class="form-input" id="registerPassword" placeholder="Choose a strong password" autocomplete="new-password">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Confirm Password</label>
-                        <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Confirm your password" autocomplete="new-password">
-                    </div>
-                    <button class="submit-btn" id="registerBtn">Create Account</button>
-                </div>
-
-                <!-- Error/Success messages -->
-                <div class="error-message" id="errorMessage"></div>
-                <div class="success-message" id="successMessage"></div>
-
-                <!-- Room Selection (shown after login) -->
-                <div id="roomSection" class="room-section hidden">
-                    <h3>Select or Join a Room</h3>
-                    
-                    <!-- My Rooms -->
-                    <div id="myRoomsSection">
-                        <h4 style="margin-bottom: 10px; color: #666;">My Rooms</h4>
-                        <div class="room-list" id="myRoomsList">
-                            <!-- Dynamically populated -->
-                        </div>
-                    </div>
-
-                    <!-- Public Rooms -->
-                    <div id="publicRoomsSection">
-                        <h4 style="margin-bottom: 10px; color: #666;">Public Rooms</h4>
-                        <div class="room-list" id="publicRoomsList">
-                            <!-- Dynamically populated -->
-                        </div>
-                    </div>
-
-                    <!-- Join Private Room -->
-                    <div class="toggle-section">
-                        <a class="toggle-link" id="togglePrivateRoom">Join a Private Room</a>
-                    </div>
-
-                    <div id="privateRoomForm" class="hidden" style="margin-top: 20px;">
-                        <div class="form-group">
-                            <label class="form-label">Room Name</label>
-                            <input type="text" class="form-input" id="privateRoomName" placeholder="Enter private room name">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Room Password (if required)</label>
-                            <input type="password" class="form-input" id="privateRoomPassword" placeholder="Enter room password">
-                        </div>
-                        <button class="submit-btn" id="joinPrivateBtn">Join Private Room</button>
-                    </div>
-
-                    <!-- Create New Room -->
-                    <div class="toggle-section">
-                        <a class="toggle-link" id="toggleCreateRoom">Create New Room</a>
-                    </div>
-
-                    <div id="createRoomForm" class="hidden" style="margin-top: 20px;">
-                        <div class="form-group">
-                            <label class="form-label">Room Name</label>
-                            <input type="text" class="form-input" id="newRoomName" placeholder="Choose a unique room name">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Description</label>
-                            <input type="text" class="form-input" id="newRoomDescription" placeholder="Room description (optional)">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">
-                                <input type="checkbox" id="newRoomPublic" checked> Make room public
-                            </label>
-                        </div>
-                        <div class="form-group" id="roomPasswordGroup" style="display: none;">
-                            <label class="form-label">Room Password</label>
-                            <input type="password" class="form-input" id="newRoomPassword" placeholder="Set room password">
-                        </div>
-                        <button class="submit-btn" id="createRoomBtn">Create Room</button>
-                    </div>
-                </div>
+            <div class="feature">
+                <div class="feature-icon">💬</div>
+                <div class="feature-text">Real-time Messaging</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🚪</div>
+                <div class="feature-text">Private Rooms</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">👥</div>
+                <div class="feature-text">Group Conversations</div>
             </div>
         </div>
+        
+        <button class="continue-btn" id="continueBtn">
+            Continue to Chat
+        </button>
     </div>
-
-    <script src="/socket.io/socket.io.js"></script>
+    
     <script>
-        // Store auth token and user info
-        let authToken = localStorage.getItem('authToken');
-        let currentUser = null;
-
-        // Tab switching
-        document.getElementById('loginTab').addEventListener('click', () => {
-            document.getElementById('loginTab').classList.add('active');
-            document.getElementById('registerTab').classList.remove('active');
-            document.getElementById('loginForm').classList.remove('hidden');
-            document.getElementById('registerForm').classList.add('hidden');
-            hideMessages();
-        });
-
-        document.getElementById('registerTab').addEventListener('click', () => {
-            document.getElementById('registerTab').classList.add('active');
-            document.getElementById('loginTab').classList.remove('active');
-            document.getElementById('registerForm').classList.remove('hidden');
-            document.getElementById('loginForm').classList.add('hidden');
-            hideMessages();
-        });
-
-        // Toggle sections
-        document.getElementById('togglePrivateRoom').addEventListener('click', () => {
-            const form = document.getElementById('privateRoomForm');
-            form.classList.toggle('hidden');
-            document.getElementById('createRoomForm').classList.add('hidden');
-        });
-
-        document.getElementById('toggleCreateRoom').addEventListener('click', () => {
-            const form = document.getElementById('createRoomForm');
-            form.classList.toggle('hidden');
-            document.getElementById('privateRoomForm').classList.add('hidden');
-        });
-
-        // Public room checkbox
-        document.getElementById('newRoomPublic').addEventListener('change', (e) => {
-            const passwordGroup = document.getElementById('roomPasswordGroup');
-            if (!e.target.checked) {
-                passwordGroup.style.display = 'block';
-            } else {
-                passwordGroup.style.display = 'none';
-            }
-        });
-
-        // Helper functions
-        function showError(message) {
-            const errorDiv = document.getElementById('errorMessage');
-            errorDiv.textContent = message;
-            errorDiv.style.display = 'block';
-            document.getElementById('successMessage').style.display = 'none';
-        }
-
-        function showSuccess(message) {
-            const successDiv = document.getElementById('successMessage');
-            successDiv.textContent = message;
-            successDiv.style.display = 'block';
-            document.getElementById('errorMessage').style.display = 'none';
-        }
-
-        function hideMessages() {
-            document.getElementById('errorMessage').style.display = 'none';
-            document.getElementById('successMessage').style.display = 'none';
-        }
-
-        // Login
-        document.getElementById('loginBtn').addEventListener('click', async () => {
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value;
-
-            if (!username || !password) {
-                showError('Please enter username and password');
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    authToken = data.token;
-                    currentUser = data.user;
-                    localStorage.setItem('authToken', authToken);
-                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                    
-                    showSuccess('Login successful! Loading rooms...');
-                    showRoomSelection();
-                } else {
-                    showError(data.error || 'Login failed');
-                }
-            } catch (error) {
-                showError('Connection error. Please try again.');
-            }
-        });
-
-        // Register
-        document.getElementById('registerBtn').addEventListener('click', async () => {
-            const username = document.getElementById('registerUsername').value.trim();
-            const displayName = document.getElementById('registerDisplayName').value.trim();
-            const password = document.getElementById('registerPassword').value;
-            const confirmPassword = document.getElementById('registerConfirmPassword').value;
-
-            if (!username || !password) {
-                showError('Please enter username and password');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                showError('Passwords do not match');
-                return;
-            }
-
-            if (password.length < 6) {
-                showError('Password must be at least 6 characters');
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password, displayName })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    authToken = data.token;
-                    currentUser = data.user;
-                    localStorage.setItem('authToken', authToken);
-                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                    
-                    showSuccess('Registration successful! Loading rooms...');
-                    showRoomSelection();
-                } else {
-                    showError(data.error || 'Registration failed');
-                }
-            } catch (error) {
-                showError('Connection error. Please try again.');
-            }
-        });
-
-        // Show room selection
-        async function showRoomSelection() {
-            document.getElementById('loginForm').classList.add('hidden');
-            document.getElementById('registerForm').classList.add('hidden');
-            document.querySelector('.tab-buttons').classList.add('hidden');
-            document.getElementById('roomSection').classList.remove('hidden');
-
-            await loadRooms();
-        }
-
-        // Load rooms
-        async function loadRooms() {
-            try {
-                // Load my rooms
-                const myRoomsResponse = await fetch('/api/rooms/my-rooms', {
-                    headers: { 'Authorization': `Bearer ${authToken}` }
-                });
-                const myRooms = await myRoomsResponse.json();
-
-                // Load public rooms
-                const publicRoomsResponse = await fetch('/api/rooms/public');
-                const publicRooms = await publicRoomsResponse.json();
-
-                // Display my rooms
-                const myRoomsList = document.getElementById('myRoomsList');
-                myRoomsList.innerHTML = '';
-                
-                if (myRooms.length > 0) {
-                    myRooms.forEach(room => {
-                        const roomCard = createRoomCard(room, false);
-                        myRoomsList.appendChild(roomCard);
-                    });
-                } else {
-                    myRoomsList.innerHTML = '<p style="color: #999;">No rooms joined yet</p>';
-                }
-
-                // Display public rooms
-                const publicRoomsList = document.getElementById('publicRoomsList');
-                publicRoomsList.innerHTML = '';
-                
-                if (publicRooms.length > 0) {
-                    publicRooms.forEach(room => {
-                        const roomCard = createRoomCard(room, true);
-                        publicRoomsList.appendChild(roomCard);
-                    });
-                } else {
-                    publicRoomsList.innerHTML = '<p style="color: #999;">No public rooms available</p>';
-                }
-            } catch (error) {
-                showError('Failed to load rooms');
-            }
-        }
-
-        // Create room card
-        function createRoomCard(room, isPublic) {
-            const card = document.createElement('div');
-            card.className = 'room-card';
-            card.innerHTML = `
-                <div>
-                    <div class="room-name">${room.name}</div>
-                    ${room.description ? `<small style="color: #666;">${room.description}</small>` : ''}
-                </div>
-                <span class="room-badge ${isPublic ? 'public' : 'private'}">
-                    ${isPublic ? 'Public' : 'Private'}
-                </span>
-            `;
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
             
-            card.addEventListener('click', () => joinRoom(room.name, null));
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (20 + Math.random() * 20) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Initialize particles
+        createParticles();
+        
+        // Continue button click handler
+        document.getElementById('continueBtn').addEventListener('click', function() {
+            // Add a fade out animation before redirecting
+            document.body.style.transition = 'opacity 0.5s ease';
+            document.body.style.opacity = '0';
             
-            return card;
-        }
-
-        // Join room
-        async function joinRoom(roomName, roomPassword) {
-            try {
-                const response = await fetch('/api/rooms/join', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ roomName, roomPassword })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    // Store room info and redirect to chat
-                    localStorage.setItem('currentRoom', JSON.stringify(data.room));
-                    window.location.href = '/chat.html';
-                } else {
-                    if (data.error === 'Room password required') {
-                        const password = prompt('This room requires a password:');
-                        if (password) {
-                            joinRoom(roomName, password);
-                        }
-                    } else {
-                        showError(data.error || 'Failed to join room');
-                    }
-                }
-            } catch (error) {
-                showError('Failed to join room');
-            }
-        }
-
-        // Join private room
-        document.getElementById('joinPrivateBtn').addEventListener('click', () => {
-            const roomName = document.getElementById('privateRoomName').value.trim();
-            const roomPassword = document.getElementById('privateRoomPassword').value;
-
-            if (!roomName) {
-                showError('Please enter room name');
-                return;
-            }
-
-            joinRoom(roomName, roomPassword);
+            setTimeout(function() {
+                window.location.href = '/login.html';
+            }, 500);
         });
-
-        // Create room
-        document.getElementById('createRoomBtn').addEventListener('click', async () => {
-            const name = document.getElementById('newRoomName').value.trim();
-            const description = document.getElementById('newRoomDescription').value.trim();
-            const isPublic = document.getElementById('newRoomPublic').checked;
-            const password = !isPublic ? document.getElementById('newRoomPassword').value : null;
-
-            if (!name) {
-                showError('Please enter room name');
-                return;
-            }
-
-            if (!isPublic && !password) {
-                showError('Private rooms require a password');
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/rooms/create', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authToken}`
-                    },
-                    body: JSON.stringify({ name, password, isPublic, description })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.success) {
-                    showSuccess('Room created successfully!');
-                    await loadRooms();
-                    document.getElementById('createRoomForm').classList.add('hidden');
-                    document.getElementById('newRoomName').value = '';
-                    document.getElementById('newRoomDescription').value = '';
-                    document.getElementById('newRoomPassword').value = '';
-                } else {
-                    showError(data.error || 'Failed to create room');
-                }
-            } catch (error) {
-                showError('Failed to create room');
+        
+        // Add keyboard support (Enter key)
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('continueBtn').click();
             }
         });
-
-        // Check if already logged in
-        async function checkAuth() {
-            if (authToken) {
-                try {
-                    const response = await fetch('/api/auth/verify', {
-                        headers: { 'Authorization': `Bearer ${authToken}` }
-                    });
-
-                    const data = await response.json();
-
-                    if (data.valid) {
-                        currentUser = data.user;
-                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                        showRoomSelection();
-                    } else {
-                        localStorage.removeItem('authToken');
-                        localStorage.removeItem('currentUser');
-                    }
-                } catch (error) {
-                    console.error('Auth check failed:', error);
-                }
-            }
-        }
-
-        // Initialize
-        checkAuth();
+        
+        // Optional: Add background video error handling
+        const video = document.querySelector('.video-background');
+        video.addEventListener('error', function() {
+            console.log('Video failed to load, using gradient background');
+            // The overlay will still provide a nice background if video fails
+        });
     </script>
 </body>
 </html>
