@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Welcome - Secure Chat</title>
     <style>
         * {
@@ -13,9 +13,16 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            height: 100vh;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
             overflow: hidden;
             position: relative;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: -webkit-fill-available;
         }
 
         /* Video Background */
@@ -41,9 +48,9 @@
             height: 100%;
             background: linear-gradient(
                 135deg,
-                rgba(102, 126, 234, 0.3) 0%,
-                rgba(118, 75, 162, 0.3) 50%,
-                rgba(0, 0, 0, 0.5) 100%
+                rgba(0, 0, 0, 0.3) 0%,
+                rgba(0, 0, 0, 0.4) 50%,
+                rgba(0, 0, 0, 0.6) 100%
             );
             z-index: -1;
         }
@@ -70,6 +77,7 @@
         /* Main Content Container */
         .content-container {
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -78,7 +86,8 @@
             color: white;
             z-index: 1;
             position: relative;
-            padding: 20px;
+            padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 20px) 20px;
+            box-sizing: border-box;
         }
 
         /* Logo/Icon Animation */
@@ -92,43 +101,54 @@
             50% { transform: translateY(-20px); }
         }
 
-        .logo {
-            font-size: 80px;
-            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+        .logo-img {
+            width: 200px;
+            height: auto;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
         }
 
         /* Welcome Text */
         .welcome-text {
             margin-bottom: 20px;
             animation: fadeInUp 1s ease-out;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .welcome-text h1 {
             font-size: 48px;
             font-weight: 700;
             margin-bottom: 20px;
-            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8);
             letter-spacing: 1px;
         }
 
         .welcome-text p {
             font-size: 20px;
             font-weight: 300;
-            opacity: 0.9;
+            opacity: 0.95;
             max-width: 600px;
             margin: 0 auto;
             line-height: 1.6;
-            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.8);
         }
 
         /* Feature list */
         .features {
             display: flex;
-            gap: 40px;
-            margin: 40px 0;
+            gap: 30px;
+            margin: 30px 0;
             animation: fadeInUp 1s ease-out 0.2s both;
             flex-wrap: wrap;
             justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .feature {
@@ -145,8 +165,8 @@
 
         .feature-text {
             font-size: 14px;
-            opacity: 0.9;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            opacity: 0.95;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
         }
 
         /* Continue Button */
@@ -154,14 +174,16 @@
             padding: 18px 50px;
             font-size: 18px;
             font-weight: 600;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: rgba(102, 126, 234, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             color: white;
-            border: none;
+            border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
             animation: fadeInUp 1s ease-out 0.4s both, pulse 2s ease-in-out infinite;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
             text-transform: uppercase;
             letter-spacing: 2px;
             position: relative;
@@ -185,7 +207,8 @@
 
         .continue-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+            background: rgba(118, 75, 162, 0.9);
         }
 
         @keyframes pulse {
@@ -241,45 +264,129 @@
             }
         }
 
+        /* Mobile-specific fixes for iOS Chrome and other mobile browsers */
+        @supports (-webkit-touch-callout: none) {
+            /* iOS specific fixes */
+            .content-container {
+                min-height: -webkit-fill-available;
+                padding-top: max(env(safe-area-inset-top), 20px);
+                padding-bottom: max(env(safe-area-inset-bottom), 20px);
+            }
+        }
+
         /* Responsive Design */
         @media (max-width: 768px) {
+            .content-container {
+                padding: 40px 20px;
+                justify-content: flex-start;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
             .welcome-text h1 {
-                font-size: 36px;
+                font-size: 32px;
             }
             
             .welcome-text p {
-                font-size: 18px;
+                font-size: 16px;
+            }
+
+            .welcome-text {
+                padding: 15px;
+                margin-bottom: 15px;
             }
             
             .features {
-                gap: 20px;
+                gap: 15px;
+                padding: 15px;
+                margin: 20px 0;
             }
             
-            .logo {
-                font-size: 60px;
+            .logo-img {
+                width: 150px;
             }
             
             .continue-btn {
                 padding: 16px 40px;
                 font-size: 16px;
             }
+
+            .logo-container {
+                margin-bottom: 20px;
+            }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 480px) and (max-height: 700px) {
+            /* Small screens with limited height */
+            .content-container {
+                justify-content: center;
+                padding: 20px 15px;
+            }
+
+            .logo-container {
+                margin-bottom: 10px;
+            }
+
+            .logo-img {
+                width: 120px;
+            }
+
+            .welcome-text {
+                padding: 10px;
+                margin-bottom: 10px;
+            }
+
             .welcome-text h1 {
-                font-size: 28px;
+                font-size: 24px;
+                margin-bottom: 10px;
             }
             
             .welcome-text p {
-                font-size: 16px;
+                font-size: 14px;
+            }
+
+            .features {
+                margin: 15px 0;
+                padding: 10px;
+                gap: 10px;
             }
             
             .feature-icon {
-                font-size: 28px;
+                font-size: 24px;
             }
             
             .feature-text {
-                font-size: 12px;
+                font-size: 11px;
+            }
+
+            .continue-btn {
+                padding: 14px 35px;
+                font-size: 15px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            /* Landscape or very short screens */
+            .content-container {
+                padding: 10px 20px;
+                justify-content: center;
+            }
+
+            .logo-container {
+                display: none;
+            }
+
+            .features {
+                display: none;
+            }
+
+            .welcome-text h1 {
+                font-size: 28px;
+            }
+
+            .welcome-text p {
+                font-size: 14px;
+                display: none;
             }
         }
     </style>
@@ -305,7 +412,7 @@
     <!-- Main Content -->
     <div class="content-container">
         <div class="logo-container">
-            <div class="logo">🔐</div>
+            <img src="/nextgenai-logo.png" alt="NextGenAI Technology" class="logo-img" />
         </div>
         
         <div class="welcome-text">
@@ -374,12 +481,29 @@
             }
         });
         
-        // Optional: Add background video error handling
+        // Handle video loading and fallback
         const video = document.querySelector('.video-background');
-        video.addEventListener('error', function() {
-            console.log('Video failed to load, using gradient background');
-            // The overlay will still provide a nice background if video fails
-        });
+        if (video) {
+            // Try to load and play video
+            video.addEventListener('loadeddata', function() {
+                console.log('Video loaded successfully');
+                video.play().catch(err => {
+                    console.log('Auto-play prevented:', err);
+                });
+            });
+            
+            video.addEventListener('error', function() {
+                console.log('Video failed to load, using gradient background');
+                video.style.display = 'none';
+            });
+            
+            // Force video to play on user interaction if autoplay fails
+            document.addEventListener('click', function() {
+                if (video.paused) {
+                    video.play().catch(err => console.log('Play failed:', err));
+                }
+            }, { once: true });
+        }
     </script>
 </body>
 </html>
