@@ -147,28 +147,94 @@ function createVideoCard(video, isLocked) {
     // Format duration
     const duration = formatDuration(video.duration || 0);
     
-    card.innerHTML = `
-        <div class="video-thumbnail-container">
-            <img src="${video.thumbnail || '/api/placeholder/300/200'}" alt="${video.title}" class="video-thumbnail">
-            ${video.preview ? `<video src="${video.preview}" class="video-preview" muted loop></video>` : ''}
-            ${video.type === 'premium' ? '<span class="premium-badge">Premium</span>' : ''}
-            <span class="duration-badge">${duration}</span>
-        </div>
-        <div class="video-info">
-            <h3 class="video-title">${video.title}</h3>
-            <p class="video-description">${video.description}</p>
-            <div class="video-meta">
-                <span class="video-views">👁️ ${video.views || 0} views</span>
-                ${video.type === 'premium' ? `<span class="video-price">$${video.price}</span>` : ''}
-            </div>
-        </div>
-        ${isLocked ? `
-            <div class="locked-overlay">
-                <span class="lock-icon">🔒</span>
-                <button class="unlock-btn" data-video-id="${video.id}">Unlock for $${video.price}</button>
-            </div>
-        ` : ''}
-    `;
+    // Create thumbnail container
+    const thumbnailContainer = document.createElement('div');
+    thumbnailContainer.className = 'video-thumbnail-container';
+    
+    // Create and set thumbnail image
+    const thumbnail = document.createElement('img');
+    thumbnail.src = video.thumbnail || '/api/placeholder/300/200';
+    thumbnail.alt = video.title || '';
+    thumbnail.className = 'video-thumbnail';
+    thumbnailContainer.appendChild(thumbnail);
+    
+    // Add preview video if available
+    if (video.preview) {
+        const preview = document.createElement('video');
+        preview.src = video.preview;
+        preview.className = 'video-preview';
+        preview.muted = true;
+        preview.loop = true;
+        thumbnailContainer.appendChild(preview);
+    }
+    
+    // Add premium badge if premium
+    if (video.type === 'premium') {
+        const premiumBadge = document.createElement('span');
+        premiumBadge.className = 'premium-badge';
+        premiumBadge.textContent = 'Premium';
+        thumbnailContainer.appendChild(premiumBadge);
+    }
+    
+    // Add duration badge
+    const durationBadge = document.createElement('span');
+    durationBadge.className = 'duration-badge';
+    durationBadge.textContent = duration;
+    thumbnailContainer.appendChild(durationBadge);
+    
+    card.appendChild(thumbnailContainer);
+    
+    // Create video info section
+    const videoInfo = document.createElement('div');
+    videoInfo.className = 'video-info';
+    
+    const title = document.createElement('h3');
+    title.className = 'video-title';
+    title.textContent = video.title || '';
+    videoInfo.appendChild(title);
+    
+    const description = document.createElement('p');
+    description.className = 'video-description';
+    description.textContent = video.description || '';
+    videoInfo.appendChild(description);
+    
+    const videoMeta = document.createElement('div');
+    videoMeta.className = 'video-meta';
+    
+    const views = document.createElement('span');
+    views.className = 'video-views';
+    views.textContent = `👁️ ${video.views || 0} views`;
+    videoMeta.appendChild(views);
+    
+    // Add price for premium videos
+    if (video.type === 'premium') {
+        const price = document.createElement('span');
+        price.className = 'video-price';
+        price.textContent = `$${video.price || 0}`;
+        videoMeta.appendChild(price);
+    }
+    
+    videoInfo.appendChild(videoMeta);
+    card.appendChild(videoInfo);
+    
+    // Add locked overlay if needed
+    if (isLocked) {
+        const lockedOverlay = document.createElement('div');
+        lockedOverlay.className = 'locked-overlay';
+        
+        const lockIcon = document.createElement('span');
+        lockIcon.className = 'lock-icon';
+        lockIcon.textContent = '🔒';
+        lockedOverlay.appendChild(lockIcon);
+        
+        const unlockBtn = document.createElement('button');
+        unlockBtn.className = 'unlock-btn';
+        unlockBtn.setAttribute('data-video-id', video.id || '');
+        unlockBtn.textContent = `Unlock for $${video.price || 0}`;
+        lockedOverlay.appendChild(unlockBtn);
+        
+        card.appendChild(lockedOverlay);
+    }
     
     // Add hover effect for preview
     if (video.preview) {
