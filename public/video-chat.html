@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Chat - Chat-Link</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .room-name {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .video-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .controls {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .control-btn.active {
+            background: rgba(255, 67, 54, 0.8);
+        }
+
+        .control-btn.start {
+            background: rgba(76, 175, 80, 0.8);
+        }
+
+        .control-btn.end {
+            background: rgba(244, 67, 54, 0.8);
+        }
+
+        .status {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 18px;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .video-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+            
+            .control-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎥 Video Chat</h1>
+        <div class="room-name" id="roomName">Loading...</div>
+    </div>
+
+    <div class="status" id="status">Initializing video chat...</div>
+
+    <div class="video-container" id="videoContainer">
+        <div class="video-wrapper">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="video-label">You</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn start" id="startBtn">
+            📹 Start Video
+        </button>
+        <button class="control-btn" id="muteBtn">
+            🎤 Mute
+        </button>
+        <button class="control-btn" id="videoToggleBtn">
+            📷 Hide Video
+        </button>
+        <button class="control-btn end" id="endBtn">
+            📞 End Call
+        </button>
+    </div>
+
+    <div class="loading" id="loading">
+        <h3>Connecting...</h3>
+        <p>Please wait while we establish the video connection</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Get room info from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get('room');
+        const roomName = urlParams.get('roomName') || 'Chat Room';
+        
+        document.getElementById('roomName').textContent = roomName;
+
+        // Get auth token
+        const authToken = localStorage.getItem('authToken');
+        if (!authToken) {
+            alert('Please login first');
+            window.close();
+        }
+
+        // Socket connection
+        const socket = io();
+        
+        // Video elements
+        const localVideo = document.getElementById('localVideo');
+        const videoContainer = document.getElementById('videoContainer');
+        const statusEl = document.getElementById('status');
+        const loading = document.getElementById('loading');
+        
+        // Control buttons
+        const startBtn = document.getElementById('startBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const videoToggleBtn = document.getElementById('videoToggleBtn');
+        const endBtn = document.getElementById('endBtn');
+        
+        // State
+        let localStream = null;
+        let peerConnections = new Map();
+        let isVideoEnabled = true;
+        let isAudioEnabled = true;
+        
+        // ICE configuration
+        const iceConfiguration = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        // Initialize
+        socket.on('connect', () => {
+            socket.emit('authenticate', { token: authToken });
+        });
+
+        socket.on('authenticated', () => {
+            socket.emit('join_room', { roomId: parseInt(roomId) });
+            statusEl.textContent = 'Ready to start video chat';
+        });
+
+        // Start video call
+        startBtn.addEventListener('click', async () => {
+            loading.classList.add('show');
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: true 
+                });
+                
+                localVideo.srcObject = localStream;
+                startBtn.disabled = true;
+                startBtn.textContent = '📹 Video Active';
+                
+                socket.emit('startVideoCall', { roomId });
+                statusEl.textContent = 'Video call started';
+                loading.classList.remove('show');
+                
+            } catch (error) {
+                console.error('Error accessing media:', error);
+                statusEl.textContent = 'Failed to access camera/microphone';
+                loading.classList.remove('show');
+            }
+        });
+
+        // Mute/unmute
+        muteBtn.addEventListener('click', () => {
+            if (localStream) {
+                isAudioEnabled = !isAudioEnabled;
+                localStream.getAudioTracks().forEach(track => {
+                    track.enabled = isAudioEnabled;
+                });
+                muteBtn.textContent = isAudioEnabled ? '🎤 Mute' : '🔇 Unmuted';
+                muteBtn.classList.toggle('active');
+            }
+        });
+
+        // Toggle video
+        videoToggleBtn.addEventListener('click', () => {
+            if (localStream) {
+                isVideoEnabled = !isVideoEnabled;
+                localStream.getVideoTracks().forEach(track => {
+                    track.enabled = isVideoEnabled;
+                });
+                videoToggleBtn.textContent = isVideoEnabled ? '📷 Hide Video' : '📷 Show Video';
+                videoToggleBtn.classList.toggle('active');
+            }
+        });
+
+        // End call
+        endBtn.addEventListener('click', () => {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localVideo.srcObject = null;
+            }
+            
+            peerConnections.forEach(pc => pc.close());
+            peerConnections.clear();
+            
+            socket.emit('leaveVideoCall', { roomId });
+            statusEl.textContent = 'Call ended';
+            
+            setTimeout(() => {
+                window.close();
+            }, 2000);
+        });
+
+        // WebRTC signaling handlers
+        socket.on('userJoinedVideoCall', async (data) => {
+            statusEl.textContent = `${data.username} joined the call`;
+            // Create offer for new peer
+            if (localStream) {
+                const pc = createPeerConnection(data.userId);
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                socket.emit('webrtc-offer', {
+                    to: data.userId,
+                    offer: offer
+                });
+            }
+        });
+
+        socket.on('userLeftVideoCall', (data) => {
+            statusEl.textContent = `${data.username} left the call`;
+            if (peerConnections.has(data.userId)) {
+                peerConnections.get(data.userId).close();
+                peerConnections.delete(data.userId);
+                const remoteVideo = document.getElementById(`remote-${data.userId}`);
+                if (remoteVideo) {
+                    remoteVideo.parentElement.remove();
+                }
+            }
+        });
+
+        socket.on('webrtc-offer', async (data) => {
+            const pc = createPeerConnection(data.from);
+            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            socket.emit('webrtc-answer', {
+                to: data.from,
+                answer: answer
+            });
+        });
+
+        socket.on('webrtc-answer', async (data) => {
+            const pc = peerConnections.get(data.from);
+            if (pc) {
+                await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            }
+        });
+
+        socket.on('webrtc-ice-candidate', (data) => {
+            const pc = peerConnections.get(data.from);
+            if (pc) {
+                pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+            }
+        });
+
+        // Create peer connection
+        function createPeerConnection(userId) {
+            const pc = new RTCPeerConnection(iceConfiguration);
+            
+            // Add local stream
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    pc.addTrack(track, localStream);
+                });
+            }
+            
+            // Handle remote stream
+            pc.ontrack = (event) => {
+                const [remoteStream] = event.streams;
+                let remoteVideo = document.getElementById(`remote-${userId}`);
+                
+                if (!remoteVideo) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'video-wrapper';
+                    wrapper.innerHTML = `
+                        <video id="remote-${userId}" autoplay playsinline></video>
+                        <div class="video-label">User ${userId}</div>
+                    `;
+                    videoContainer.appendChild(wrapper);
+                    remoteVideo = wrapper.querySelector('video');
+                }
+                
+                remoteVideo.srcObject = remoteStream;
+            };
+            
+            // Handle ICE candidates
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    socket.emit('webrtc-ice-candidate', {
+                        to: userId,
+                        candidate: event.candidate
+                    });
+                }
+            };
+            
+            peerConnections.set(userId, pc);
+            return pc;
+        }
+    </script>
+</body>
+</html>

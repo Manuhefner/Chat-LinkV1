@@ -420,6 +420,59 @@ app.get("/api/rooms/my-rooms", async (req, res) => {
   }
 });
 
+// Get room info
+app.get("/api/rooms/:roomId/info", async (req, res) => {
+  try {
+    const roomId = parseInt(req.params.roomId);
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Get room details
+    const [room] = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.id, roomId))
+      .limit(1);
+
+    if (!room) {
+      return res.status(404).json({ error: "Room not found" });
+    }
+
+    // Check membership
+    const [membership] = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, roomId),
+        ),
+      )
+      .limit(1);
+
+    if (!membership) {
+      return res.status(403).json({ error: "Not a member of this room" });
+    }
+
+    res.json({
+      id: room.id,
+      name: room.name,
+      description: room.description,
+      isPublic: room.isPublic,
+      ownerId: room.ownerId,
+      createdAt: room.createdAt,
+    });
+  } catch (error) {
+    console.error("Get room info error:", error);
+    res.status(500).json({ error: "Failed to fetch room info" });
+  }
+});
+
 // Get room messages
 app.get("/api/rooms/:roomId/messages", async (req, res) => {
   try {
