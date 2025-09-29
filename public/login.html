@@ -119,9 +119,21 @@
         }
 
         .logo-img {
-            width: 180px;
+            width: 220px;
             height: auto;
-            filter: drop-shadow(0 4px 8px rgba(255, 0, 0, 0.3));
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8));
+                transform: scale(1.05);
+            }
         }
 
         .auth-container {
@@ -425,7 +437,7 @@
     <div class="container">
         <!-- Logo -->
         <div class="logo-container">
-            <img src="/nextgenai-logo.png" alt="NextGenAI Technology" class="logo-img" />
+            <img src="/nextgenai-logo-transparent.png" alt="NextGenAI Technology" class="logo-img" />
         </div>
         <div class="auth-container">
             <div class="auth-header">

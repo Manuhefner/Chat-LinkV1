@@ -36,7 +36,7 @@
 
         /* Main Content Container */
         .content-container {
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -45,6 +45,9 @@
             padding: 20px;
             position: relative;
             z-index: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
         }
 
         /* Logo Container */
@@ -54,9 +57,19 @@
         }
 
         .logo-img {
-            width: 200px;
+            width: 250px;
             height: auto;
-            filter: drop-shadow(0 4px 8px rgba(255, 0, 0, 0.3));
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8));
+            }
         }
 
         /* Welcome Text */
@@ -200,7 +213,7 @@
         /* Responsive Design */
         @media (max-width: 768px) {
             .welcome-text h1 {
-                font-size: 32px;
+                font-size: 36px;
             }
             
             .welcome-text p {
@@ -208,11 +221,12 @@
             }
             
             .logo-img {
-                width: 150px;
+                width: 180px;
             }
             
             .features {
-                gap: 25px;
+                gap: 20px;
+                flex-direction: column;
             }
             
             .continue-btn {
@@ -262,7 +276,7 @@
     <!-- Main Content -->
     <div class="content-container">
         <div class="logo-container">
-            <img src="/nextgenai-logo.png" alt="NextGenAI Technology" class="logo-img" />
+            <img src="/nextgenai-logo-transparent.png" alt="NextGenAI Technology" class="logo-img" />
         </div>
         
         <div class="welcome-text">
