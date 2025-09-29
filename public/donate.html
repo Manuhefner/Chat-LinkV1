@@ -16,6 +16,7 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
+            background: #000;
         }
 
         #backgroundVideo {
@@ -28,7 +29,7 @@
             height: auto;
             transform: translateX(-50%) translateY(-50%);
             z-index: -2;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #000;
         }
 
         .video-overlay {
@@ -37,7 +38,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.7);
             z-index: -1;
         }
 
@@ -58,6 +59,7 @@
             width: 150px;
             height: 150px;
             margin-bottom: 20px;
+            filter: drop-shadow(0 4px 8px rgba(255, 0, 0, 0.3));
         }
 
         h1 {
@@ -81,37 +83,38 @@
         }
 
         .donation-card {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 15px;
             padding: 30px;
             text-align: center;
             transform: translateY(0);
             transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
 
         .donation-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 20px 40px rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
         }
 
         .donation-amount {
             font-size: 48px;
             font-weight: bold;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #ff0000;
             margin-bottom: 10px;
         }
 
         .donation-title {
             font-size: 24px;
-            color: #333;
+            color: white;
             margin-bottom: 15px;
         }
 
         .donation-description {
-            color: #666;
+            color: rgba(255, 255, 255, 0.7);
             line-height: 1.6;
             margin-bottom: 20px;
         }
@@ -119,7 +122,7 @@
         .donate-btn {
             width: 100%;
             padding: 15px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #ff0000;
             color: white;
             border: none;
             border-radius: 10px;
@@ -127,29 +130,45 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
         }
 
         .donate-btn:hover {
             transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+            box-shadow: 0 8px 30px rgba(255, 0, 0, 0.5);
+            background: #cc0000;
         }
 
         .custom-donation {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 15px;
             padding: 40px;
             text-align: center;
             margin-bottom: 50px;
         }
 
+        .custom-donation h2 {
+            color: white;
+        }
+
         .custom-amount-input {
             width: 200px;
             padding: 15px;
             font-size: 24px;
-            border: 2px solid #e0e0e0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 10px;
             text-align: center;
             margin-bottom: 20px;
+            color: white;
+        }
+
+        .custom-amount-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
         }
 
         .back-link {
@@ -168,7 +187,9 @@
         }
 
         .info-section {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 15px;
             padding: 40px;
             text-align: center;
@@ -176,12 +197,12 @@
         }
 
         .info-section h2 {
-            color: #333;
+            color: white;
             margin-bottom: 20px;
         }
 
         .info-section p {
-            color: #666;
+            color: rgba(255, 255, 255, 0.7);
             line-height: 1.8;
             max-width: 800px;
             margin: 0 auto 20px;
@@ -264,7 +285,7 @@
 
         <div class="custom-donation">
             <h2>Custom Amount</h2>
-            <p style="color: #666; margin-bottom: 20px;">Choose your own donation amount</p>
+            <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 20px;">Choose your own donation amount</p>
             <input type="number" class="custom-amount-input" id="customAmount" placeholder="$" min="1">
             <br>
             <button class="donate-btn" onclick="donateCustom()">Donate Custom Amount</button>
