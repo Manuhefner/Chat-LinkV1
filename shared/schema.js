@@ -16,12 +16,14 @@ const { relations } = require("drizzle-orm");
 const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  email: text("email").unique(),
   password: text("password").notNull(),
   displayName: text("display_name"),
   isCreator: boolean("is_creator").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   usernameIdx: uniqueIndex("username_idx").on(table.username),
+  emailIdx: uniqueIndex("email_idx").on(table.email),
 }));
 
 // Rooms table

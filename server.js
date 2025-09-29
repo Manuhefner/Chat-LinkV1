@@ -72,23 +72,35 @@ const upload = multer({
 // Register endpoint
 app.post("/api/auth/register", async (req, res) => {
   try {
-    const { username, password, displayName } = req.body;
+    const { username, email, password, displayName } = req.body;
 
     // Validate input
-    if (!username || !password) {
+    if (!username || !email || !password) {
       return res
         .status(400)
-        .json({ error: "Username and password are required" });
+        .json({ error: "Username, email and password are required" });
     }
 
-    // Check if user exists
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ error: "Invalid email format" });
+    }
+
+    // Check if user exists (by username or email)
     const existingUser = await db
       .select()
       .from(schema.users)
-      .where(eq(schema.users.username, username))
+      .where(or(
+        eq(schema.users.username, username),
+        eq(schema.users.email, email)
+      ))
       .limit(1);
 
     if (existingUser.length > 0) {
+      if (existingUser[0].email === email) {
+        return res.status(409).json({ error: "Email already registered" });
+      }
       return res.status(409).json({ error: "Username already exists" });
     }
 
@@ -100,6 +112,7 @@ app.post("/api/auth/register", async (req, res) => {
       .insert(schema.users)
       .values({
         username,
+        email,
         password: hashedPassword,
         displayName: displayName || username,
         isCreator: false,

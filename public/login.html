@@ -483,6 +483,10 @@
                         <input type="text" class="form-input" id="registerUsername" placeholder="Choose a username" autocomplete="username">
                     </div>
                     <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="registerEmail" placeholder="Enter your email address" autocomplete="email">
+                    </div>
+                    <div class="form-group">
                         <label class="form-label">Display Name</label>
                         <input type="text" class="form-input" id="registerDisplayName" placeholder="Your display name (optional)">
                     </div>
@@ -672,12 +676,20 @@
         // Register
         document.getElementById('registerBtn').addEventListener('click', async () => {
             const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
             const displayName = document.getElementById('registerDisplayName').value.trim();
             const password = document.getElementById('registerPassword').value;
             const confirmPassword = document.getElementById('registerConfirmPassword').value;
 
-            if (!username || !password) {
-                showError('Please enter username and password');
+            if (!username || !email || !password) {
+                showError('Please enter username, email and password');
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('Please enter a valid email address');
                 return;
             }
 
@@ -695,7 +707,7 @@
                 const response = await fetch('/api/auth/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password, displayName })
+                    body: JSON.stringify({ username, email, password, displayName })
                 });
 
                 const data = await response.json();
