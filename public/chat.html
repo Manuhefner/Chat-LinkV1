@@ -54,6 +54,29 @@
             opacity: 0.9;
         }
 
+        .room-info .user-count {
+            font-size: 12px;
+            color: #ff0000;
+            font-weight: 600;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff0000;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
         .header-right {
             display: flex;
             gap: 10px;
@@ -496,6 +519,10 @@
             <div class="room-info">
                 <h2 id="roomName">Loading...</h2>
                 <div class="room-desc" id="roomDesc"></div>
+                <div class="user-count" id="userCount">
+                    <span class="status-dot"></span>
+                    <span id="userCountText">1 online</span>
+                </div>
             </div>
         </div>
         <div class="header-right">
@@ -626,16 +653,17 @@
         socket.on('room_joined', (data) => {
             addSystemMessage(`You joined ${currentRoom.name}`);
             updateUsersList(data.users);
+            updateUserCount(data.userCount);
         });
 
         socket.on('user_joined', (data) => {
             addSystemMessage(`${data.displayName || data.username} joined the room`);
-            // Refresh users list
+            updateUserCount(data.userCount);
         });
 
         socket.on('user_left', (data) => {
             addSystemMessage(`${data.displayName || data.username} left the room`);
-            // Refresh users list
+            // Count will be updated by server
         });
 
         socket.on('new_message', (data) => {
@@ -724,6 +752,12 @@
                 `;
                 usersList.appendChild(userDiv);
             });
+        }
+
+        // Update user count display
+        function updateUserCount(count) {
+            const countText = document.getElementById('userCountText');
+            countText.textContent = `${count} ${count === 1 ? 'user' : 'users'} online`;
         }
 
         // Update typing indicator display

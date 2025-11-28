@@ -628,13 +628,7 @@ io.on("connection", (socket) => {
           ),
         );
 
-      // Notify room
-      io.to(`room_${roomId}`).emit("user_joined", {
-        username: userInfo.username,
-        displayName: userInfo.displayName,
-      });
-
-      // Send room info and active users
+      // Get room users and count
       const roomUsers = [];
       const roomSockets = activeRooms.get(roomId);
       if (roomSockets) {
@@ -649,9 +643,20 @@ io.on("connection", (socket) => {
         }
       }
 
+      const userCount = roomSockets ? roomSockets.size : 0;
+
+      // Notify room of user joined and send updated count
+      io.to(`room_${roomId}`).emit("user_joined", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+        userCount: userCount,
+      });
+
+      // Send room info and active users to joining user
       socket.emit("room_joined", {
         roomId,
         users: roomUsers,
+        userCount: userCount,
       });
     } catch (error) {
       console.error("Join room error:", error);
