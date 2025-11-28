@@ -685,23 +685,276 @@
             border-color: #ff0000;
         }
 
-        @media (max-width: 768px) {
+        .hamburger-menu {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger-menu:hover {
+            color: #ff0000;
+        }
+
+        .users-sidebar.mobile-closed {
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 500;
+        }
+
+        .mobile-overlay.show {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .header {
+                padding: 12px 15px;
+            }
+
+            .header-right {
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .header-btn {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+
             .users-sidebar {
-                display: none;
+                width: 200px;
             }
-            
+
+            .message-content {
+                max-width: 75%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hamburger-menu {
+                display: block;
+            }
+
+            .header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header-left {
+                flex: 1;
+                min-width: 150px;
+            }
+
+            .header-right {
+                width: 100%;
+                order: 3;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .header-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+                flex: 1;
+                min-width: 80px;
+            }
+
             .main-container {
-                margin: 10px;
+                flex-direction: column;
+                padding: 0;
+                margin: 0;
             }
-            
+
             .chat-area {
-                margin: 10px;
+                margin: 0;
+                border-radius: 0;
+                flex: 1;
+                order: 2;
+            }
+
+            .users-sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                margin: 0;
+                border-radius: 0;
+                padding: 15px;
+                background: #111;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                transform: translateY(0);
+                transition: all 0.3s ease;
+                order: 3;
+            }
+
+            .users-sidebar.mobile-closed {
+                transform: translateY(100%);
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .room-info h2 {
+                font-size: 16px;
+            }
+
+            .room-info .room-desc {
+                font-size: 12px;
+            }
+
+            .message-content {
+                max-width: 80%;
+            }
+
+            .message-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .settings-content {
+                width: 95%;
+            }
+
+            .input-area {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .message-input {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                font-size: 14px;
+            }
+
+            .header {
+                padding: 10px;
+            }
+
+            .header-left {
+                gap: 10px;
+            }
+
+            .room-info h2 {
+                font-size: 14px;
+                margin-bottom: 2px;
+            }
+
+            .room-info .room-desc {
+                font-size: 11px;
+            }
+
+            .room-info .user-count {
+                font-size: 11px;
+            }
+
+            .header-right {
+                gap: 4px;
+            }
+
+            .header-btn {
+                padding: 6px 8px;
+                font-size: 11px;
+                min-width: 70px;
+            }
+
+            .chat-area {
+                margin: 0;
+            }
+
+            .messages-container {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .message {
+                gap: 8px;
+            }
+
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .message-username {
+                font-size: 12px;
+            }
+
+            .message-time {
+                font-size: 10px;
+            }
+
+            .message-bubble {
+                padding: 8px 12px;
+                font-size: 14px;
+                border-radius: 12px;
+            }
+
+            .input-area {
+                flex-direction: column;
+                padding: 8px;
+            }
+
+            .message-input {
+                padding: 10px;
+                font-size: 16px;
+            }
+
+            .send-btn {
+                padding: 10px;
+                width: 100%;
+            }
+
+            .users-sidebar h3 {
+                font-size: 16px;
+            }
+
+            .user-item {
+                padding: 8px;
+            }
+
+            .user-name {
+                font-size: 13px;
+            }
+
+            .modal-content, .settings-content {
+                width: 100%;
+                padding: 20px;
+                max-height: 90vh;
+                overflow-y: auto;
             }
         }
     </style>
 </head>
 <body>
     <div class="header">
+        <button class="hamburger-menu" id="sidebarToggle">☰</button>
         <div class="header-left">
             <div class="room-info">
                 <h2 id="roomName">Loading...</h2>
@@ -721,6 +974,8 @@
             <button class="header-btn" id="logoutBtn">Logout</button>
         </div>
     </div>
+
+    <div class="mobile-overlay" id="mobileOverlay"></div>
 
     <div class="main-container">
         <div class="chat-area">
@@ -1129,6 +1384,30 @@
         document.getElementById('donateBtn').addEventListener('click', () => {
             window.location.href = '/donate.html';
         });
+
+        // Mobile sidebar toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const usersSidebar = document.querySelector('.users-sidebar');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => {
+                usersSidebar.classList.toggle('mobile-closed');
+                mobileOverlay.classList.toggle('show');
+            });
+
+            mobileOverlay.addEventListener('click', () => {
+                usersSidebar.classList.add('mobile-closed');
+                mobileOverlay.classList.remove('show');
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    usersSidebar.classList.remove('mobile-closed');
+                    mobileOverlay.classList.remove('show');
+                }
+            });
+        }
 
         // Settings Management
         const settingsModal = document.getElementById('settingsModal');
