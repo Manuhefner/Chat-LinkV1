@@ -693,6 +693,42 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("user_typing", (data) => {
+    try {
+      const userInfo = activeUsers.get(socket.id);
+
+      if (!userInfo || !userInfo.roomId) {
+        return;
+      }
+
+      // Broadcast typing indicator to room (excluding sender)
+      socket.to(`room_${userInfo.roomId}`).emit("user_typing", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+    } catch (error) {
+      console.error("User typing error:", error);
+    }
+  });
+
+  socket.on("user_stopped_typing", (data) => {
+    try {
+      const userInfo = activeUsers.get(socket.id);
+
+      if (!userInfo || !userInfo.roomId) {
+        return;
+      }
+
+      // Broadcast stopped typing to room (excluding sender)
+      socket.to(`room_${userInfo.roomId}`).emit("user_stopped_typing", {
+        username: userInfo.username,
+        displayName: userInfo.displayName,
+      });
+    } catch (error) {
+      console.error("User stopped typing error:", error);
+    }
+  });
+
   socket.on("disconnect", () => {
     const userInfo = activeUsers.get(socket.id);
 

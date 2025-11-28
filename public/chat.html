@@ -285,13 +285,47 @@
         .typing-indicator {
             display: none;
             padding: 10px 20px;
-            color: #666;
-            font-size: 14px;
+            color: #ff0000;
+            font-size: 13px;
             font-style: italic;
+            min-height: 20px;
         }
 
         .typing-indicator.show {
             display: block;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .typing-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff0000;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.7; }
+            30% { transform: translateY(-10px); opacity: 1; }
         }
 
         /* Share modal styles */
@@ -554,6 +588,7 @@
         const socket = io();
         let isTyping = false;
         let typingTimeout;
+        const typingUsers = new Set(); // Track who is typing
 
         // DOM elements
         const roomNameEl = document.getElementById('roomName');
@@ -604,7 +639,22 @@
         });
 
         socket.on('new_message', (data) => {
+            // Clear typing indicator when user sends message
+            if (data.username !== currentUser.username) {
+                typingUsers.delete(data.displayName || data.username);
+                updateTypingIndicator();
+            }
             addMessage(data);
+        });
+
+        socket.on('user_typing', (data) => {
+            typingUsers.add(data.displayName || data.username);
+            updateTypingIndicator();
+        });
+
+        socket.on('user_stopped_typing', (data) => {
+            typingUsers.delete(data.displayName || data.username);
+            updateTypingIndicator();
         });
 
         socket.on('error', (data) => {
@@ -676,6 +726,18 @@
             });
         }
 
+        // Update typing indicator display
+        function updateTypingIndicator() {
+            if (typingUsers.size === 0) {
+                typingIndicator.classList.remove('show');
+                typingIndicator.innerHTML = '';
+            } else {
+                typingIndicator.classList.add('show');
+                const names = Array.from(typingUsers).join(', ');
+                typingIndicator.innerHTML = `${names} ${typingUsers.size === 1 ? 'is' : 'are'} typing <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>`;
+            }
+        }
+
         // Send message
         function sendMessage() {
             const message = messageInput.value.trim();
@@ -683,6 +745,9 @@
             
             socket.emit('send_message', { message });
             messageInput.value = '';
+            isTyping = false;
+            socket.emit('user_stopped_typing');
+            clearTimeout(typingTimeout);
         }
 
         // Event listeners
@@ -692,6 +757,23 @@
             if (e.key === 'Enter') {
                 sendMessage();
             }
+        });
+
+        // Typing detection
+        messageInput.addEventListener('input', () => {
+            if (!isTyping && messageInput.value.trim()) {
+                isTyping = true;
+                socket.emit('user_typing');
+            }
+
+            // Reset typing timeout
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                if (isTyping) {
+                    isTyping = false;
+                    socket.emit('user_stopped_typing');
+                }
+            }, 3000); // Stop typing after 3 seconds of inactivity
         });
 
         document.getElementById('switchRoomBtn').addEventListener('click', () => {
