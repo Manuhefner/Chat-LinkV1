@@ -324,6 +324,52 @@
             margin-bottom: 20px;
         }
 
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+        }
+
+        .search-clear-btn {
+            padding: 12px 20px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0000;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .search-clear-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: scale(1.05);
+        }
+
         .room-card {
             padding: 15px;
             border: 2px solid rgba(255, 255, 255, 0.2);
@@ -578,6 +624,12 @@
                 <!-- Room Selection (shown after login) -->
                 <div id="roomSection" class="room-section hidden">
                     <h3>Select or Join a Room</h3>
+
+                    <!-- Search Bar -->
+                    <div class="search-container">
+                        <input type="text" class="search-input" id="roomSearch" placeholder="🔍 Search rooms by name or description...">
+                        <button class="search-clear-btn" id="searchClearBtn">Clear</button>
+                    </div>
                     
                     <!-- My Rooms -->
                     <div id="myRoomsSection">
@@ -593,6 +645,11 @@
                         <div class="room-list" id="publicRoomsList">
                             <!-- Dynamically populated -->
                         </div>
+                    </div>
+
+                    <!-- No Results -->
+                    <div id="noResults" style="display: none; text-align: center; color: rgba(255, 255, 255, 0.7); padding: 20px;">
+                        <p>No rooms found matching your search.</p>
                     </div>
 
                     <!-- Join Private Room -->
@@ -946,10 +1003,15 @@
             }
         }
 
+        // Store all rooms for search
+        let allRooms = { my: [], public: [] };
+
         // Create room card
         function createRoomCard(room, isPublic) {
             const card = document.createElement('div');
             card.className = 'room-card';
+            card.setAttribute('data-room-name', room.name.toLowerCase());
+            card.setAttribute('data-room-desc', (room.description || '').toLowerCase());
             card.innerHTML = `
                 <div>
                     <div class="room-name">${room.name}</div>
@@ -964,6 +1026,55 @@
             
             return card;
         }
+
+        // Search functionality
+        function filterRooms(searchQuery) {
+            const query = searchQuery.toLowerCase().trim();
+            const myRoomsList = document.getElementById('myRoomsList');
+            const publicRoomsList = document.getElementById('publicRoomsList');
+            const noResults = document.getElementById('noResults');
+            
+            let visibleCount = 0;
+
+            // Filter my rooms
+            const myCards = myRoomsList.querySelectorAll('.room-card');
+            myCards.forEach(card => {
+                const name = card.getAttribute('data-room-name');
+                const desc = card.getAttribute('data-room-desc');
+                const matches = name.includes(query) || desc.includes(query);
+                card.style.display = matches ? 'flex' : 'none';
+                if (matches) visibleCount++;
+            });
+
+            // Filter public rooms
+            const publicCards = publicRoomsList.querySelectorAll('.room-card');
+            publicCards.forEach(card => {
+                const name = card.getAttribute('data-room-name');
+                const desc = card.getAttribute('data-room-desc');
+                const matches = name.includes(query) || desc.includes(query);
+                card.style.display = matches ? 'flex' : 'none';
+                if (matches) visibleCount++;
+            });
+
+            // Show "no results" message
+            if (query && visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        }
+
+        // Search input listener
+        document.getElementById('roomSearch').addEventListener('input', (e) => {
+            filterRooms(e.target.value);
+        });
+
+        // Clear search button
+        document.getElementById('searchClearBtn').addEventListener('click', () => {
+            document.getElementById('roomSearch').value = '';
+            filterRooms('');
+            document.getElementById('roomSearch').focus();
+        });
 
         // Join room
         async function joinRoom(roomName, roomPassword) {
