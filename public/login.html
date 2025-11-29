@@ -22,12 +22,15 @@
             min-height: 100dvh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             margin: 0;
             padding: env(safe-area-inset-top, 20px) env(safe-area-inset-right, 20px) env(safe-area-inset-bottom, 20px) env(safe-area-inset-left, 20px);
             position: relative;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
             background: #000;
+            padding-top: max(env(safe-area-inset-top, 20px), 20px);
+            padding-bottom: max(env(safe-area-inset-bottom, 20px), 20px);
         }
 
         /* Video Background */
