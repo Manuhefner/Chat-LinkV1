@@ -270,6 +270,34 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 52px;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background: #cc0000;
+        }
+
+        .submit-btn.loading {
+            pointer-events: none;
+        }
+
+        .loader-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         .submit-btn:hover {
@@ -858,6 +886,7 @@
 
         // Login
         document.getElementById('loginBtn').addEventListener('click', async () => {
+            const loginBtn = document.getElementById('loginBtn');
             const username = document.getElementById('loginUsername').value.trim();
             const password = document.getElementById('loginPassword').value;
 
@@ -865,6 +894,11 @@
                 showError('Please enter username and password');
                 return;
             }
+
+            loginBtn.disabled = true;
+            loginBtn.classList.add('loading');
+            const originalText = loginBtn.textContent;
+            loginBtn.innerHTML = '<div class="loader-spinner"></div> Logging in...';
 
             try {
                 const response = await fetch('/api/auth/login', {
@@ -892,14 +926,21 @@
                     }, 2500);
                 } else {
                     showError(data.error || 'Login failed');
+                    loginBtn.disabled = false;
+                    loginBtn.classList.remove('loading');
+                    loginBtn.textContent = originalText;
                 }
             } catch (error) {
                 showError('Connection error. Please try again.');
+                loginBtn.disabled = false;
+                loginBtn.classList.remove('loading');
+                loginBtn.textContent = originalText;
             }
         });
 
         // Register
         document.getElementById('registerBtn').addEventListener('click', async () => {
+            const registerBtn = document.getElementById('registerBtn');
             const username = document.getElementById('registerUsername').value.trim();
             const email = document.getElementById('registerEmail').value.trim();
             const displayName = document.getElementById('registerDisplayName').value.trim();
@@ -928,6 +969,11 @@
                 return;
             }
 
+            registerBtn.disabled = true;
+            registerBtn.classList.add('loading');
+            const originalText = registerBtn.textContent;
+            registerBtn.innerHTML = '<div class="loader-spinner"></div> Creating Account...';
+
             try {
                 const response = await fetch('/api/auth/register', {
                     method: 'POST',
@@ -947,9 +993,15 @@
                     showRoomSelection();
                 } else {
                     showError(data.error || 'Registration failed');
+                    registerBtn.disabled = false;
+                    registerBtn.classList.remove('loading');
+                    registerBtn.textContent = originalText;
                 }
             } catch (error) {
                 showError('Connection error. Please try again.');
+                registerBtn.disabled = false;
+                registerBtn.classList.remove('loading');
+                registerBtn.textContent = originalText;
             }
         });
 
@@ -965,6 +1017,12 @@
 
         // Load rooms
         async function loadRooms() {
+            const myRoomsList = document.getElementById('myRoomsList');
+            const publicRoomsList = document.getElementById('publicRoomsList');
+            
+            myRoomsList.innerHTML = '<p style="color: #ff0000; text-align: center; padding: 20px;">⏳ Loading rooms...</p>';
+            publicRoomsList.innerHTML = '<p style="color: #ff0000; text-align: center; padding: 20px;">⏳ Loading rooms...</p>';
+
             try {
                 // Load my rooms
                 const myRoomsResponse = await fetch('/api/rooms/my-rooms', {
@@ -977,7 +1035,6 @@
                 const publicRooms = await publicRoomsResponse.json();
 
                 // Display my rooms
-                const myRoomsList = document.getElementById('myRoomsList');
                 myRoomsList.innerHTML = '';
                 
                 if (myRooms.length > 0) {
@@ -990,7 +1047,6 @@
                 }
 
                 // Display public rooms
-                const publicRoomsList = document.getElementById('publicRoomsList');
                 publicRoomsList.innerHTML = '';
                 
                 if (publicRooms.length > 0) {
@@ -1003,6 +1059,8 @@
                 }
             } catch (error) {
                 showError('Failed to load rooms');
+                myRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Error loading rooms</p>';
+                publicRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Error loading rooms</p>';
             }
         }
 
@@ -1082,6 +1140,7 @@
         // Join room
         async function joinRoom(roomName, roomPassword) {
             try {
+                showSuccess('⏳ Joining room...');
                 const response = await fetch('/api/rooms/join', {
                     method: 'POST',
                     headers: {
@@ -1127,6 +1186,7 @@
 
         // Create room
         document.getElementById('createRoomBtn').addEventListener('click', async () => {
+            const createBtn = document.getElementById('createRoomBtn');
             const name = document.getElementById('newRoomName').value.trim();
             const description = document.getElementById('newRoomDescription').value.trim();
             const isPublic = document.getElementById('newRoomPublic').checked;
@@ -1141,6 +1201,11 @@
                 showError('Private rooms require a password');
                 return;
             }
+
+            createBtn.disabled = true;
+            createBtn.classList.add('loading');
+            const originalText = createBtn.textContent;
+            createBtn.innerHTML = '<div class="loader-spinner"></div> Creating Room...';
 
             try {
                 const response = await fetch('/api/rooms/create', {
@@ -1161,11 +1226,20 @@
                     document.getElementById('newRoomName').value = '';
                     document.getElementById('newRoomDescription').value = '';
                     document.getElementById('newRoomPassword').value = '';
+                    createBtn.disabled = false;
+                    createBtn.classList.remove('loading');
+                    createBtn.textContent = originalText;
                 } else {
                     showError(data.error || 'Failed to create room');
+                    createBtn.disabled = false;
+                    createBtn.classList.remove('loading');
+                    createBtn.textContent = originalText;
                 }
             } catch (error) {
                 showError('Failed to create room');
+                createBtn.disabled = false;
+                createBtn.classList.remove('loading');
+                createBtn.textContent = originalText;
             }
         });
 
