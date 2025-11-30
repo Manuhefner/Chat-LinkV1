@@ -278,10 +278,50 @@
             font-size: 18px;
         }
 
+        .user-search-container {
+            margin-bottom: 15px;
+        }
+
+        .user-search-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .user-search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .user-search-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.1);
+        }
+
         .users-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .user-item.hidden {
+            display: none;
+        }
+
+        .no-users-message {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            padding: 10px;
+            font-style: italic;
         }
 
         .user-item {
@@ -1067,6 +1107,9 @@
 
         <div class="users-sidebar">
             <h3>Online Users</h3>
+            <div class="user-search-container">
+                <input type="text" class="user-search-input" id="userSearchInput" placeholder="🔍 Search users...">
+            </div>
             <div class="users-list" id="usersList">
                 <!-- Online users will be shown here -->
             </div>
@@ -1206,6 +1249,7 @@
         const sendBtn = document.getElementById('sendBtn');
         const usersList = document.getElementById('usersList');
         const typingIndicator = document.getElementById('typingIndicator');
+        const userSearchInput = document.getElementById('userSearchInput');
 
         // Set room info
         roomNameEl.textContent = currentRoom.name;
@@ -1321,18 +1365,50 @@
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
 
+        // Store all users for filtering
+        let allUsers = [];
+
         // Update users list
         function updateUsersList(users) {
+            allUsers = users; // Store for filtering
+            renderUsersList(users);
+        }
+
+        // Render users list (called after filtering)
+        function renderUsersList(users) {
             usersList.innerHTML = '';
+            if (users.length === 0) {
+                const noUsersMsg = document.createElement('div');
+                noUsersMsg.className = 'no-users-message';
+                noUsersMsg.textContent = 'No users found';
+                usersList.appendChild(noUsersMsg);
+                return;
+            }
             users.forEach(user => {
                 const userDiv = document.createElement('div');
                 userDiv.className = 'user-item';
+                const username = user.displayName || user.username;
+                userDiv.setAttribute('data-username', username.toLowerCase());
                 userDiv.innerHTML = `
                     <span class="user-status"></span>
-                    <span class="user-name">${user.displayName || user.username}</span>
+                    <span class="user-name">${username}</span>
                 `;
                 usersList.appendChild(userDiv);
             });
+        }
+
+        // Filter users by search query
+        function filterUsers(searchQuery) {
+            const query = searchQuery.toLowerCase().trim();
+            if (!query) {
+                renderUsersList(allUsers);
+                return;
+            }
+            const filteredUsers = allUsers.filter(user => {
+                const username = (user.displayName || user.username).toLowerCase();
+                return username.includes(query);
+            });
+            renderUsersList(filteredUsers);
         }
 
         // Update user count display
@@ -1392,6 +1468,11 @@
             if (e.key === 'Enter') {
                 sendMessage();
             }
+        });
+
+        // User search filter
+        userSearchInput.addEventListener('input', (e) => {
+            filterUsers(e.target.value);
         });
 
         // Typing detection
