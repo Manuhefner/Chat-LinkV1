@@ -44,4 +44,20 @@ Preferred communication style: Simple, everyday language.
 ## Browser Dependencies
 - **Socket.IO Client**: Loaded via CDN for real-time client-server communication
 
-Note: The application currently uses in-memory storage, making it suitable for development or small-scale deployments. For production use, persistent storage solutions like Redis or PostgreSQL would need to be integrated.
+## Database
+- **PostgreSQL with Drizzle ORM**: Full database persistence for users, rooms, messages, and memberships
+- **Schema defined in**: `shared/schema.js`
+
+## Features
+- **User Profiles**: Avatar (emoji or image URL), bio, status fields stored in users table
+- **Email Invites**: API endpoint ready at `/api/rooms/:roomId/invite` - invites stored in `room_invites` table
+- **Real-time messaging**: Socket.IO with database persistence
+
+# Pending Integrations
+
+## SendGrid Email (Not Configured)
+The email invite feature has the API endpoint ready but SendGrid is not configured. To enable email invites:
+1. Set up SendGrid integration through Replit's integrations panel, OR
+2. Add `SENDGRID_API_KEY` secret manually and update server.js to use it
+
+Currently, invites are stored in the database but emails are not sent. The endpoint returns success to allow future email sending once configured.
