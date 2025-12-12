@@ -52,6 +52,10 @@ Preferred communication style: Simple, everyday language.
 - **User Profiles**: Avatar (emoji or image URL), bio, status fields stored in users table
 - **Email Invites**: API endpoint ready at `/api/rooms/:roomId/invite` - invites stored in `room_invites` table
 - **Real-time messaging**: Socket.IO with database persistence
+- **Fully Responsive Design**: Mobile-first approach with breakpoints at 480px, 768px, and 1024px
+- **Touch-Friendly UI**: All interactive elements have 44-48px minimum touch targets on mobile
+- **Device Adaptation**: Coarse pointer detection for touch-friendly :active states
+- **Safe Area Support**: Proper padding for notched phones (iPhone X+ style devices)
 
 # Pending Integrations
 
