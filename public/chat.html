@@ -1060,6 +1060,237 @@
                 max-width: calc(100% - 20px);
             }
         }
+
+        /* Profile Modal Styles */
+        .profile-content {
+            background: #1a1a1a;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
+        .profile-header h3 {
+            font-size: 24px;
+            color: white;
+            margin: 0;
+        }
+
+        .profile-avatar-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin: 0 auto 15px;
+            border: 3px solid #ff0000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-options {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .avatar-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #333, #222);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-option:hover, .avatar-option.selected {
+            border-color: #ff0000;
+            transform: scale(1.1);
+        }
+
+        .profile-form-group {
+            margin-bottom: 20px;
+        }
+
+        .profile-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .profile-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .profile-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.1);
+        }
+
+        .profile-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .status-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-option {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-option:hover, .status-option.selected {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .status-option .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-option.online .status-indicator { background: #00ff00; }
+        .status-option.away .status-indicator { background: #ffaa00; }
+        .status-option.busy .status-indicator { background: #ff0000; }
+        .status-option.offline .status-indicator { background: #888; }
+
+        .profile-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .profile-btn-save {
+            flex: 1;
+            padding: 14px 20px;
+            background: #ff0000;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn-save:hover {
+            background: #cc0000;
+            transform: translateY(-2px);
+        }
+
+        .profile-btn-close {
+            padding: 14px 20px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn-close:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #ff0000;
+        }
+
+        /* Avatar in messages */
+        .message-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* User status in user list */
+        .user-status.online { background: #00ff00; }
+        .user-status.away { background: #ffaa00; }
+        .user-status.busy { background: #ff0000; }
+        .user-status.offline { background: #888; }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
     </style>
 </head>
 <body>
@@ -1077,6 +1308,7 @@
         </div>
         <div class="header-right">
             <button class="header-btn" id="shareBtn" style="display: none;">🔗 Share</button>
+            <button class="header-btn" id="profileBtn">👤 Profile</button>
             <button class="header-btn" id="settingsBtn">⚙️ Settings</button>
             <button class="header-btn" id="donateBtn">💝 Donate</button>
             <button class="header-btn" id="videoCallBtn">📹 Video Call</button>
@@ -1139,6 +1371,11 @@
                     <button class="social-btn linkedin" id="shareLinkedIn">💼 LinkedIn</button>
                 </div>
             </div>
+            
+            <div class="social-share" style="margin-top: 20px; border-top: 1px solid rgba(255,0,0,0.2); padding-top: 20px;">
+                <h4>📧 Invite via Email</h4>
+                <button class="social-btn" id="emailInviteBtn" style="background: #ff0000; width: 100%;">Send Email Invite</button>
+            </div>
         </div>
     </div>
 
@@ -1200,6 +1437,90 @@
             <div class="settings-buttons">
                 <button class="settings-btn-save" id="saveSettingsBtn">💾 Save Settings</button>
                 <button class="settings-btn-close" id="closeSettingsBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal" id="profileModal">
+        <div class="profile-content">
+            <div class="profile-header">
+                <h3>👤 Your Profile</h3>
+                <button class="close-modal" id="closeProfileModal">&times;</button>
+            </div>
+
+            <div class="profile-avatar-section">
+                <div class="profile-avatar" id="profileAvatarDisplay">
+                    <span id="profileAvatarLetter"></span>
+                </div>
+                <div class="avatar-options" id="avatarOptions">
+                    <div class="avatar-option" data-avatar="😀">😀</div>
+                    <div class="avatar-option" data-avatar="🧑">🧑</div>
+                    <div class="avatar-option" data-avatar="👨">👨</div>
+                    <div class="avatar-option" data-avatar="👩">👩</div>
+                    <div class="avatar-option" data-avatar="🤖">🤖</div>
+                    <div class="avatar-option" data-avatar="👻">👻</div>
+                    <div class="avatar-option" data-avatar="🦊">🦊</div>
+                    <div class="avatar-option" data-avatar="🐱">🐱</div>
+                </div>
+            </div>
+
+            <div class="profile-form-group">
+                <label>Display Name</label>
+                <input type="text" class="profile-input" id="profileDisplayName" placeholder="Your display name">
+            </div>
+
+            <div class="profile-form-group">
+                <label>Bio</label>
+                <textarea class="profile-input profile-textarea" id="profileBio" placeholder="Tell others about yourself..."></textarea>
+            </div>
+
+            <div class="profile-form-group">
+                <label>Status</label>
+                <div class="status-selector" id="statusSelector">
+                    <div class="status-option online selected" data-status="online">
+                        <span class="status-indicator"></span> Online
+                    </div>
+                    <div class="status-option away" data-status="away">
+                        <span class="status-indicator"></span> Away
+                    </div>
+                    <div class="status-option busy" data-status="busy">
+                        <span class="status-indicator"></span> Busy
+                    </div>
+                    <div class="status-option offline" data-status="offline">
+                        <span class="status-indicator"></span> Invisible
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-buttons">
+                <button class="profile-btn-save" id="saveProfileBtn">💾 Save Profile</button>
+                <button class="profile-btn-close" id="closeProfileBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Invite Modal -->
+    <div class="modal" id="inviteModal">
+        <div class="profile-content">
+            <div class="profile-header">
+                <h3>📧 Invite via Email</h3>
+                <button class="close-modal" id="closeInviteModal">&times;</button>
+            </div>
+
+            <div class="profile-form-group">
+                <label>Email Address</label>
+                <input type="email" class="profile-input" id="inviteEmail" placeholder="friend@example.com">
+            </div>
+
+            <div class="profile-form-group">
+                <label>Personal Message (optional)</label>
+                <textarea class="profile-input profile-textarea" id="inviteMessage" placeholder="Hey! Join me in this chat room..."></textarea>
+            </div>
+
+            <div class="profile-buttons">
+                <button class="profile-btn-save" id="sendInviteBtn">📨 Send Invite</button>
+                <button class="profile-btn-close" id="closeInviteBtn">Cancel</button>
             </div>
         </div>
     </div>
@@ -1341,8 +1662,17 @@
                 minute: '2-digit' 
             });
             
+            let avatarContent;
+            if (data.avatar && data.avatar.startsWith('emoji:')) {
+                avatarContent = data.avatar.replace('emoji:', '');
+            } else if (data.avatar) {
+                avatarContent = `<img src="${data.avatar}" class="message-avatar-img" alt="avatar">`;
+            } else {
+                avatarContent = (data.displayName || data.username).charAt(0).toUpperCase();
+            }
+            
             messageDiv.innerHTML = `
-                <div class="message-avatar">${(data.displayName || data.username).charAt(0).toUpperCase()}</div>
+                <div class="message-avatar">${avatarContent}</div>
                 <div class="message-content">
                     <div class="message-header">
                         <span class="message-username">${data.displayName || data.username}</span>
@@ -1388,9 +1718,21 @@
                 const userDiv = document.createElement('div');
                 userDiv.className = 'user-item';
                 const username = user.displayName || user.username;
+                const statusClass = user.status || 'online';
                 userDiv.setAttribute('data-username', username.toLowerCase());
+                
+                let avatarContent;
+                if (user.avatar && user.avatar.startsWith('emoji:')) {
+                    avatarContent = user.avatar.replace('emoji:', '');
+                } else if (user.avatar) {
+                    avatarContent = `<img src="${user.avatar}" alt="avatar">`;
+                } else {
+                    avatarContent = username.charAt(0).toUpperCase();
+                }
+                
                 userDiv.innerHTML = `
-                    <span class="user-status"></span>
+                    <div class="user-avatar">${avatarContent}</div>
+                    <span class="user-status ${statusClass}"></span>
                     <span class="user-name">${username}</span>
                 `;
                 usersList.appendChild(userDiv);
@@ -1746,6 +2088,253 @@
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
         }
+
+        // ==================== Profile Modal ====================
+        const profileModal = document.getElementById('profileModal');
+        const profileBtn = document.getElementById('profileBtn');
+        const closeProfileModal = document.getElementById('closeProfileModal');
+        const closeProfileBtn = document.getElementById('closeProfileBtn');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const avatarOptions = document.querySelectorAll('.avatar-option');
+        const statusOptions = document.querySelectorAll('.status-option');
+        
+        let currentProfile = {
+            displayName: currentUser.displayName || currentUser.username,
+            avatar: null,
+            bio: '',
+            status: 'online'
+        };
+
+        // Load profile on page load
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    const profile = await response.json();
+                    currentProfile = {
+                        displayName: profile.displayName || profile.username,
+                        avatar: profile.avatar,
+                        bio: profile.bio || '',
+                        status: profile.status || 'online'
+                    };
+                    updateProfileUI();
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+        loadProfile();
+
+        function updateProfileUI() {
+            document.getElementById('profileDisplayName').value = currentProfile.displayName;
+            document.getElementById('profileBio').value = currentProfile.bio;
+            
+            // Update avatar display
+            const avatarDisplay = document.getElementById('profileAvatarDisplay');
+            const avatarLetter = document.getElementById('profileAvatarLetter');
+            if (currentProfile.avatar && currentProfile.avatar.startsWith('emoji:')) {
+                avatarLetter.textContent = currentProfile.avatar.replace('emoji:', '');
+            } else if (currentProfile.avatar) {
+                avatarDisplay.innerHTML = `<img src="${currentProfile.avatar}" alt="avatar">`;
+            } else {
+                avatarLetter.textContent = currentProfile.displayName.charAt(0).toUpperCase();
+            }
+            
+            // Update avatar options selection
+            avatarOptions.forEach(opt => {
+                opt.classList.toggle('selected', 
+                    currentProfile.avatar === `emoji:${opt.dataset.avatar}`);
+            });
+            
+            // Update status selection
+            statusOptions.forEach(opt => {
+                opt.classList.toggle('selected', 
+                    opt.dataset.status === currentProfile.status);
+            });
+        }
+
+        // Open profile modal
+        profileBtn.addEventListener('click', () => {
+            updateProfileUI();
+            profileModal.classList.add('show');
+        });
+
+        // Close profile modal
+        closeProfileModal.addEventListener('click', () => {
+            profileModal.classList.remove('show');
+        });
+        closeProfileBtn.addEventListener('click', () => {
+            profileModal.classList.remove('show');
+        });
+
+        // Avatar selection
+        avatarOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                avatarOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                currentProfile.avatar = `emoji:${option.dataset.avatar}`;
+                document.getElementById('profileAvatarLetter').textContent = option.dataset.avatar;
+            });
+        });
+
+        // Status selection
+        statusOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                statusOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                currentProfile.status = option.dataset.status;
+            });
+        });
+
+        // Save profile
+        saveProfileBtn.addEventListener('click', async () => {
+            const displayName = document.getElementById('profileDisplayName').value.trim();
+            const bio = document.getElementById('profileBio').value.trim();
+            
+            if (!displayName) {
+                showToast('Please enter a display name', 2500);
+                return;
+            }
+
+            try {
+                saveProfileBtn.disabled = true;
+                saveProfileBtn.textContent = 'Saving...';
+
+                const response = await fetch('/api/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        displayName,
+                        avatar: currentProfile.avatar,
+                        bio,
+                        status: currentProfile.status
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    currentProfile = {
+                        displayName: result.user.displayName,
+                        avatar: result.user.avatar,
+                        bio: result.user.bio || '',
+                        status: result.user.status
+                    };
+                    
+                    // Update local storage
+                    const updatedUser = { ...currentUser, displayName: result.user.displayName };
+                    localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                    
+                    showToast('Profile saved!', 2500);
+                    setTimeout(() => {
+                        profileModal.classList.remove('show');
+                    }, 1000);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to save profile', 2500);
+                }
+            } catch (error) {
+                console.error('Save profile error:', error);
+                showToast('Failed to save profile', 2500);
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtn.textContent = '💾 Save Profile';
+            }
+        });
+
+        // Close modal when clicking outside
+        profileModal.addEventListener('click', (e) => {
+            if (e.target === profileModal) {
+                profileModal.classList.remove('show');
+            }
+        });
+
+        // ==================== Email Invite Modal ====================
+        const inviteModal = document.getElementById('inviteModal');
+        const closeInviteModal = document.getElementById('closeInviteModal');
+        const closeInviteBtn = document.getElementById('closeInviteBtn');
+        const sendInviteBtn = document.getElementById('sendInviteBtn');
+
+        // Add invite button to share modal
+        const shareModal = document.getElementById('shareModal');
+        const emailInviteBtn = document.getElementById('emailInviteBtn');
+        
+        // Open email invite modal from share modal
+        emailInviteBtn.addEventListener('click', () => {
+            shareModal.classList.remove('show');
+            inviteModal.classList.add('show');
+        });
+        
+        closeInviteModal.addEventListener('click', () => {
+            inviteModal.classList.remove('show');
+        });
+        closeInviteBtn.addEventListener('click', () => {
+            inviteModal.classList.remove('show');
+        });
+
+        // Send invite via email
+        sendInviteBtn.addEventListener('click', async () => {
+            const email = document.getElementById('inviteEmail').value.trim();
+            const message = document.getElementById('inviteMessage').value.trim();
+            
+            if (!email) {
+                showToast('Please enter an email address', 2500);
+                return;
+            }
+
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showToast('Please enter a valid email address', 2500);
+                return;
+            }
+
+            try {
+                sendInviteBtn.disabled = true;
+                sendInviteBtn.textContent = 'Sending...';
+
+                const response = await fetch('/api/rooms/invite', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        roomId: currentRoom.id,
+                        email,
+                        message
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Invite sent successfully!', 2500);
+                    document.getElementById('inviteEmail').value = '';
+                    document.getElementById('inviteMessage').value = '';
+                    setTimeout(() => {
+                        inviteModal.classList.remove('show');
+                    }, 1000);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to send invite', 2500);
+                }
+            } catch (error) {
+                console.error('Send invite error:', error);
+                showToast('Failed to send invite', 2500);
+            } finally {
+                sendInviteBtn.disabled = false;
+                sendInviteBtn.textContent = '📨 Send Invite';
+            }
+        });
+
+        inviteModal.addEventListener('click', (e) => {
+            if (e.target === inviteModal) {
+                inviteModal.classList.remove('show');
+            }
+        });
     </script>
 </body>
 </html>

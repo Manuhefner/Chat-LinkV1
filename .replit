@@ -44,15 +44,3 @@ outputType = "webview"
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 33415
-externalPort = 3000
-
-[[ports]]
-localPort = 37137
-externalPort = 3002
-
-[[ports]]
-localPort = 46435
-externalPort = 3001

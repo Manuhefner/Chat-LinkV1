@@ -230,6 +230,138 @@ app.get("/api/auth/verify", async (req, res) => {
   }
 });
 
+// ==================== Profile Management Endpoints ====================
+
+// Get user profile
+app.get("/api/profile", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, JWT_SECRET);
+    } catch (jwtError) {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+
+    const [user] = await db
+      .select({
+        id: schema.users.id,
+        username: schema.users.username,
+        email: schema.users.email,
+        displayName: schema.users.displayName,
+        avatar: schema.users.avatar,
+        bio: schema.users.bio,
+        status: schema.users.status,
+        isCreator: schema.users.isCreator,
+        createdAt: schema.users.createdAt,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.id, decoded.userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json(user);
+  } catch (error) {
+    console.error("Get profile error:", error);
+    res.status(500).json({ error: "Failed to fetch profile" });
+  }
+});
+
+// Update user profile
+app.put("/api/profile", async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(token, JWT_SECRET);
+    } catch (jwtError) {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+
+    const { displayName, avatar, bio, status } = req.body;
+
+    // Validate status
+    const validStatuses = ["online", "away", "busy", "offline"];
+    if (status && !validStatuses.includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+
+    // Update user profile
+    const [updatedUser] = await db
+      .update(schema.users)
+      .set({
+        displayName: displayName || undefined,
+        avatar: avatar || undefined,
+        bio: bio !== undefined ? bio : undefined,
+        status: status || undefined,
+      })
+      .where(eq(schema.users.id, decoded.userId))
+      .returning({
+        id: schema.users.id,
+        username: schema.users.username,
+        displayName: schema.users.displayName,
+        avatar: schema.users.avatar,
+        bio: schema.users.bio,
+        status: schema.users.status,
+      });
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({
+      success: true,
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    res.status(500).json({ error: "Failed to update profile" });
+  }
+});
+
+// Get another user's public profile
+app.get("/api/profile/:userId", async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+
+    const [user] = await db
+      .select({
+        id: schema.users.id,
+        username: schema.users.username,
+        displayName: schema.users.displayName,
+        avatar: schema.users.avatar,
+        bio: schema.users.bio,
+        status: schema.users.status,
+        createdAt: schema.users.createdAt,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json(user);
+  } catch (error) {
+    console.error("Get public profile error:", error);
+    res.status(500).json({ error: "Failed to fetch profile" });
+  }
+});
+
 // ==================== Room Management Endpoints ====================
 
 // Create room endpoint
@@ -509,6 +641,7 @@ app.get("/api/rooms/:roomId/messages", async (req, res) => {
         timestamp: schema.messages.timestamp,
         username: schema.users.username,
         displayName: schema.users.displayName,
+        avatar: schema.users.avatar,
       })
       .from(schema.messages)
       .innerJoin(schema.users, eq(schema.messages.userId, schema.users.id))
@@ -520,6 +653,141 @@ app.get("/api/rooms/:roomId/messages", async (req, res) => {
   } catch (error) {
     console.error("Error fetching messages:", error);
     res.status(500).json({ error: "Failed to fetch messages" });
+  }
+});
+
+// ==================== Email Invite Endpoints ====================
+
+// Send room invite via email
+app.post("/api/rooms/invite", async (req, res) => {
+  try {
+    const { roomId, email, message } = req.body;
+    const token = req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Validate email
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: "Valid email is required" });
+    }
+
+    // Check if user is member of the room
+    const [membership] = await db
+      .select()
+      .from(schema.roomMemberships)
+      .where(
+        and(
+          eq(schema.roomMemberships.userId, decoded.userId),
+          eq(schema.roomMemberships.roomId, roomId),
+        ),
+      )
+      .limit(1);
+
+    if (!membership) {
+      return res.status(403).json({ error: "Not a member of this room" });
+    }
+
+    // Get room details
+    const [room] = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.id, roomId))
+      .limit(1);
+
+    if (!room) {
+      return res.status(404).json({ error: "Room not found" });
+    }
+
+    // Get inviter info
+    const [inviter] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.id, decoded.userId))
+      .limit(1);
+
+    // Generate unique invite token
+    const inviteToken = uuidv4();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+    // Save invite to database
+    await db.insert(schema.roomInvites).values({
+      roomId,
+      inviterId: decoded.userId,
+      email,
+      token: inviteToken,
+      status: "pending",
+      expiresAt,
+    });
+
+    // For now, log the invite (email sending will be added with SendGrid)
+    console.log(`Room invite created:
+      - Room: ${room.name}
+      - Inviter: ${inviter.displayName || inviter.username}
+      - Email: ${email}
+      - Token: ${inviteToken}
+      - Message: ${message || "No message"}
+    `);
+
+    // TODO: Send actual email when SendGrid is configured
+    // For now, return success (invite is stored in database)
+    res.json({
+      success: true,
+      message: "Invite created successfully. Email sending will be available soon.",
+      inviteToken,
+    });
+  } catch (error) {
+    console.error("Room invite error:", error);
+    res.status(500).json({ error: "Failed to send invite" });
+  }
+});
+
+// Accept room invite
+app.get("/api/rooms/invite/:token", async (req, res) => {
+  try {
+    const { token: inviteToken } = req.params;
+
+    // Find invite
+    const [invite] = await db
+      .select()
+      .from(schema.roomInvites)
+      .where(eq(schema.roomInvites.token, inviteToken))
+      .limit(1);
+
+    if (!invite) {
+      return res.status(404).json({ error: "Invite not found" });
+    }
+
+    if (invite.status !== "pending") {
+      return res.status(400).json({ error: "Invite already used or expired" });
+    }
+
+    if (new Date(invite.expiresAt) < new Date()) {
+      await db
+        .update(schema.roomInvites)
+        .set({ status: "expired" })
+        .where(eq(schema.roomInvites.id, invite.id));
+      return res.status(400).json({ error: "Invite has expired" });
+    }
+
+    // Get room info
+    const [room] = await db
+      .select()
+      .from(schema.rooms)
+      .where(eq(schema.rooms.id, invite.roomId))
+      .limit(1);
+
+    res.json({
+      valid: true,
+      roomName: room.name,
+      roomDescription: room.description,
+    });
+  } catch (error) {
+    console.error("Verify invite error:", error);
+    res.status(500).json({ error: "Failed to verify invite" });
   }
 });
 
@@ -556,11 +824,15 @@ io.on("connection", (socket) => {
         userId: user.id,
         username: user.username,
         displayName: user.displayName,
+        avatar: user.avatar,
+        status: user.status,
       });
 
       socket.emit("authenticated", {
         username: user.username,
         displayName: user.displayName,
+        avatar: user.avatar,
+        status: user.status,
       });
     } catch (error) {
       console.error("Socket authentication error:", error);
@@ -638,6 +910,8 @@ io.on("connection", (socket) => {
             roomUsers.push({
               username: user.username,
               displayName: user.displayName,
+              avatar: user.avatar,
+              status: user.status,
             });
           }
         }
@@ -689,6 +963,7 @@ io.on("connection", (socket) => {
         id: savedMessage.id,
         username: userInfo.username,
         displayName: userInfo.displayName,
+        avatar: userInfo.avatar,
         content: message,
         timestamp: savedMessage.timestamp,
       });
