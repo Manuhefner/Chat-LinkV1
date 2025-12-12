@@ -19,6 +19,9 @@ const users = pgTable("users", {
   email: text("email").unique(),
   password: text("password").notNull(),
   displayName: text("display_name"),
+  avatar: text("avatar"), // Avatar URL or base64 data
+  bio: text("bio"), // User bio/about
+  status: text("status").default("online"), // online, away, busy, offline
   isCreator: boolean("is_creator").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
@@ -56,6 +59,18 @@ const messages = pgTable("messages", {
   userId: integer("user_id").notNull().references(() => users.id),
   content: text("content").notNull(),
   timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Room invites table (for email invitations)
+const roomInvites = pgTable("room_invites", {
+  id: serial("id").primaryKey(),
+  roomId: integer("room_id").notNull().references(() => rooms.id),
+  inviterId: integer("inviter_id").notNull().references(() => users.id),
+  email: text("email").notNull(),
+  token: text("token").notNull().unique(),
+  status: text("status").default("pending"), // pending, accepted, expired
+  createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at"),
 });
 
 // Define relations
@@ -96,6 +111,17 @@ const messagesRelations = relations(messages, ({ one }) => ({
   }),
 }));
 
+const roomInvitesRelations = relations(roomInvites, ({ one }) => ({
+  room: one(rooms, {
+    fields: [roomInvites.roomId],
+    references: [rooms.id],
+  }),
+  inviter: one(users, {
+    fields: [roomInvites.inviterId],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -113,6 +139,10 @@ const insertMessageSchema = createInsertSchema(messages).omit({
   id: true,
   timestamp: true,
 });
+const insertRoomInviteSchema = createInsertSchema(roomInvites).omit({
+  id: true,
+  createdAt: true,
+});
 
 // Export everything
 module.exports = {
@@ -120,12 +150,15 @@ module.exports = {
   rooms,
   roomMemberships,
   messages,
+  roomInvites,
   usersRelations,
   roomsRelations,
   roomMembershipsRelations,
   messagesRelations,
+  roomInvitesRelations,
   insertUserSchema,
   insertRoomSchema,
   insertRoomMembershipSchema,
-  insertMessageSchema
+  insertMessageSchema,
+  insertRoomInviteSchema
 };
