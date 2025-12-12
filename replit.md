@@ -57,6 +57,14 @@ Preferred communication style: Simple, everyday language.
 - **Device Adaptation**: Coarse pointer detection for touch-friendly :active states
 - **Safe Area Support**: Proper padding for notched phones (iPhone X+ style devices)
 
+# Configured Integrations
+
+## Stripe Donations (Configured)
+- **Donation tiers**: $5, $10, $25, $50, $100, $250 + custom amounts
+- **Endpoint**: POST `/api/create-donation` creates Stripe Checkout session
+- **Success page**: `/donate-success.html` shows thank you message
+- **API keys**: Stored in Replit Secrets (STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY)
+
 # Pending Integrations
 
 ## SendGrid Email (Not Configured)

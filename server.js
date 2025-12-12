@@ -1042,6 +1042,47 @@ app.get("/api/stripe-key", (req, res) => {
   });
 });
 
+// Create Stripe Checkout Session for donations
+app.post("/api/create-donation", async (req, res) => {
+  try {
+    const { amount } = req.body;
+    
+    if (!amount || amount < 1) {
+      return res.status(400).json({ error: "Invalid donation amount" });
+    }
+
+    // Get the host from request for redirect URLs
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers.host;
+    const baseUrl = `${protocol}://${host}`;
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: `Chat-Link Donation - $${amount}`,
+              description: 'Thank you for supporting Chat-Link by NextGenAI Technology!',
+            },
+            unit_amount: amount * 100, // Stripe uses cents
+          },
+          quantity: 1,
+        },
+      ],
+      mode: 'payment',
+      success_url: `${baseUrl}/donate-success.html?amount=${amount}`,
+      cancel_url: `${baseUrl}/donate.html`,
+    });
+
+    res.json({ url: session.url });
+  } catch (error) {
+    console.error('Stripe error:', error);
+    res.status(500).json({ error: 'Payment processing failed' });
+  }
+});
+
 // Health check
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
