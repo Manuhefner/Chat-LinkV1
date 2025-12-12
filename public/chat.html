@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Secure Chat - Room</title>
     <style>
         * {
@@ -1058,6 +1058,62 @@
                 right: 10px;
                 left: 10px;
                 max-width: calc(100% - 20px);
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 360px) {
+            .header {
+                padding: 8px;
+            }
+
+            .room-info h2 {
+                font-size: 12px;
+            }
+
+            .room-info .room-desc {
+                display: none;
+            }
+
+            .header-btn {
+                padding: 10px 12px;
+                font-size: 10px;
+            }
+
+            .message-input {
+                padding: 12px;
+            }
+
+            .messages-container {
+                padding: 8px;
+            }
+        }
+
+        /* Touch-friendly active states */
+        @media (hover: none) and (pointer: coarse) {
+            .header-btn:active {
+                transform: scale(0.95);
+                background: rgba(255, 0, 0, 0.3);
+            }
+
+            .send-btn:active {
+                transform: scale(0.98);
+                background: #cc0000;
+            }
+
+            .user-item:active {
+                background: rgba(255, 0, 0, 0.15);
+            }
+
+            .message-bubble {
+                -webkit-tap-highlight-color: transparent;
+            }
+        }
+
+        /* Safe area support for notched phones */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .input-area {
+                padding-bottom: max(10px, env(safe-area-inset-bottom));
             }
         }
 

@@ -200,22 +200,103 @@
         }
 
         @media (max-width: 768px) {
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .room-name {
+                font-size: 14px;
+            }
+
             .video-container {
                 grid-template-columns: 1fr;
                 padding: 10px;
+                gap: 15px;
             }
             
             .controls {
                 flex-wrap: wrap;
+                padding: 15px;
+                gap: 10px;
             }
             
             .control-btn {
                 padding: 14px 20px;
                 font-size: 14px;
-                min-height: 44px;
+                min-height: 48px;
+                flex: 1;
+                min-width: 45%;
                 display: flex;
                 align-items: center;
                 justify-content: center;
+            }
+
+            .status {
+                font-size: 14px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .room-name {
+                font-size: 12px;
+            }
+
+            .control-btn {
+                padding: 12px 16px;
+                font-size: 13px;
+                min-height: 48px;
+            }
+
+            .video-label {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .header {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+            }
+
+            .controls {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .control-btn {
+                padding: 12px 14px;
+                font-size: 12px;
+            }
+        }
+
+        /* Touch-friendly active states */
+        @media (hover: none) and (pointer: coarse) {
+            .control-btn:active {
+                transform: scale(0.95);
+            }
+
+            .control-btn.start:active {
+                background: #cc0000;
+            }
+        }
+
+        /* Safe area support for notched phones */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .controls {
+                padding-bottom: max(15px, env(safe-area-inset-bottom));
             }
         }
     </style>

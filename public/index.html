@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Chat-Link - NextGenAI Technology</title>
     <style>
         * {
@@ -282,8 +282,18 @@
 
         /* Responsive Design */
         @media (max-width: 768px) {
+            .content-container {
+                padding: 30px 15px;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .logo-container {
+                margin-bottom: 30px;
+            }
+
             .welcome-text h1 {
-                font-size: 36px;
+                font-size: 32px;
             }
             
             .welcome-text p {
@@ -295,19 +305,39 @@
             }
             
             .features {
-                gap: 20px;
-                flex-direction: column;
+                gap: 25px;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .feature {
+                width: 45%;
             }
             
             .continue-btn {
-                padding: 16px 50px;
+                padding: 18px 50px;
                 font-size: 16px;
+                min-height: 56px;
+                width: 100%;
+                max-width: 320px;
             }
         }
 
         @media (max-width: 480px) {
+            .content-container {
+                padding: 20px 15px;
+            }
+
+            .logo-container {
+                margin-bottom: 25px;
+            }
+
+            .welcome-text {
+                margin-bottom: 35px;
+            }
+
             .welcome-text h1 {
-                font-size: 28px;
+                font-size: 26px;
             }
             
             .welcome-text p {
@@ -315,7 +345,15 @@
             }
             
             .logo-img {
-                width: 120px;
+                width: 140px;
+            }
+
+            .features {
+                margin-bottom: 40px;
+            }
+
+            .feature {
+                width: 45%;
             }
             
             .feature-icon {
@@ -327,8 +365,39 @@
             }
             
             .continue-btn {
-                padding: 14px 40px;
-                font-size: 14px;
+                padding: 16px 40px;
+                font-size: 15px;
+                min-height: 52px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .logo-img {
+                width: 120px;
+            }
+
+            .welcome-text h1 {
+                font-size: 22px;
+            }
+
+            .welcome-text p {
+                font-size: 13px;
+            }
+
+            .feature-icon {
+                font-size: 24px;
+            }
+
+            .feature-text {
+                font-size: 11px;
+            }
+        }
+
+        /* Touch-friendly active states */
+        @media (hover: none) and (pointer: coarse) {
+            .continue-btn:active {
+                transform: scale(0.98);
+                background: #cc0000;
             }
         }
     </style>

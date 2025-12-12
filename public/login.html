@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Chat-Link - Login</title>
     <style>
         * {
@@ -562,38 +562,187 @@
             30% { transform: translateY(-15px); opacity: 1; }
         }
 
+        /* Mobile-first responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                padding-top: max(env(safe-area-inset-top, 10px), 10px);
+                padding-bottom: max(env(safe-area-inset-bottom, 20px), 20px);
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .logo-container {
+                margin-bottom: 20px;
+            }
+
+            .logo-img {
+                width: 160px;
+            }
+
+            .auth-container {
+                max-width: 100%;
+                border-radius: 16px;
+            }
+
+            .auth-header {
+                padding: 20px;
+            }
+
+            .auth-header h1 {
+                font-size: 22px;
+            }
+
+            .auth-body {
+                padding: 20px;
+            }
+
+            /* Reduce particles on mobile for performance */
+            .particle {
+                display: none;
+            }
+
+            .particle:nth-child(-n+10) {
+                display: block;
+            }
+        }
+
         @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+
+            .logo-img {
+                width: 140px;
+            }
+
+            .auth-header h1 {
+                font-size: 20px;
+            }
+
+            .auth-header p {
+                font-size: 13px;
+            }
+
             .tab-btn {
                 padding: 14px 16px;
-                min-height: 44px;
+                min-height: 48px;
+                font-size: 15px;
+            }
+
+            .form-label {
+                font-size: 13px;
             }
 
             .form-input {
                 padding: 14px 16px;
-                min-height: 44px;
-                font-size: 16px;
+                min-height: 48px;
+                font-size: 16px; /* Prevents iOS zoom on focus */
             }
 
             .submit-btn {
-                padding: 14px 20px;
-                min-height: 44px;
+                padding: 16px 20px;
+                min-height: 52px;
+                font-size: 15px;
             }
 
             .search-input {
                 padding: 14px 16px;
-                min-height: 44px;
+                min-height: 48px;
+                font-size: 16px;
             }
 
             .search-clear-btn {
-                padding: 12px 20px;
-                min-height: 44px;
+                padding: 14px 16px;
+                min-height: 48px;
             }
 
             .room-card {
                 padding: 16px;
-                min-height: 50px;
+                min-height: 54px;
                 display: flex;
                 align-items: center;
+            }
+
+            .toggle-link {
+                padding: 12px 20px;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 360px) {
+            .logo-img {
+                width: 120px;
+            }
+
+            .auth-header {
+                padding: 15px;
+            }
+
+            .auth-body {
+                padding: 15px;
+            }
+
+            .auth-header h1 {
+                font-size: 18px;
+            }
+
+            .tab-buttons {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 12px 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Touch-friendly active states */
+        @media (hover: none) and (pointer: coarse) {
+            .tab-btn:active {
+                transform: scale(0.98);
+            }
+
+            .submit-btn:active {
+                transform: scale(0.98);
+                background: #cc0000;
+            }
+
+            .room-card:active {
+                transform: scale(0.99);
+                background: rgba(255, 0, 0, 0.15);
+            }
+
+            .toggle-link:active {
+                opacity: 0.7;
+            }
+        }
+
+        /* Landscape phone orientation */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .logo-container {
+                margin-bottom: 10px;
+            }
+
+            .logo-img {
+                width: 100px;
+            }
+
+            .auth-header {
+                padding: 15px;
+            }
+
+            .auth-body {
+                padding: 15px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
             }
         }
     </style>
