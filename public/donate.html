@@ -29,7 +29,7 @@
             width: auto;
             height: auto;
             transform: translateX(-50%) translateY(-50%);
-            z-index: -2;
+            z-index: -3;
             background: #000;
             opacity: 0.6;
             filter: brightness(1.2);
@@ -42,7 +42,117 @@
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.4);
+            z-index: -2;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.03) 2px,
+                rgba(0, 0, 0, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .gradient-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             z-index: -1;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float-orb 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.4) 0%, transparent 70%);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 0, 0, 0.3) 0%, transparent 70%);
+            top: 50%;
+            right: -150px;
+            animation-delay: -7s;
+            animation-duration: 25s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 50, 50, 0.35) 0%, transparent 70%);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -14s;
+            animation-duration: 22s;
+        }
+
+        @keyframes float-orb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -30px) scale(1.1); }
+            50% { transform: translate(-30px, 50px) scale(0.9); }
+            75% { transform: translate(-50px, -20px) scale(1.05); }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 0, 0, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.8), 0 0 20px rgba(255, 0, 0, 0.4);
+            animation: float-particle linear infinite;
+        }
+
+        @keyframes float-particle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
         }
 
         .container {
@@ -56,20 +166,38 @@
         .header {
             text-align: center;
             margin-bottom: 60px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .logo {
             width: 150px;
             height: 150px;
             margin-bottom: 20px;
-            filter: drop-shadow(0 4px 8px rgba(255, 0, 0, 0.3));
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            animation: logo-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes logo-glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8)); }
         }
 
         h1 {
             color: white;
             font-size: 48px;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
 
         .tagline {
@@ -86,122 +214,258 @@
         }
 
         .donation-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 30px;
+            border-radius: 20px;
+            padding: 35px;
             text-align: center;
+            position: relative;
+            overflow: hidden;
             transform: translateY(0);
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: card-entrance 0.8s ease-out backwards;
+        }
+
+        .donation-card:nth-child(1) { animation-delay: 0.1s; }
+        .donation-card:nth-child(2) { animation-delay: 0.2s; }
+        .donation-card:nth-child(3) { animation-delay: 0.3s; }
+        .donation-card:nth-child(4) { animation-delay: 0.4s; }
+        .donation-card:nth-child(5) { animation-delay: 0.5s; }
+        .donation-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes card-entrance {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .donation-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 22px;
+            background: linear-gradient(45deg, transparent, rgba(255, 0, 0, 0.5), transparent, rgba(255, 0, 0, 0.5));
+            background-size: 400% 400%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            animation: border-glow-rotate 3s linear infinite;
+        }
+
+        @keyframes border-glow-rotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         .donation-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(255, 0, 0, 0.2);
-            border-color: #ff0000;
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(255, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+
+        .donation-card:hover::before {
+            opacity: 1;
         }
 
         .donation-amount {
-            font-size: 48px;
+            font-size: 52px;
             font-weight: bold;
-            color: #ff0000;
+            background: linear-gradient(135deg, #ff0000, #ff4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin-bottom: 10px;
+            text-shadow: none;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.5));
         }
 
         .donation-title {
             font-size: 24px;
             color: white;
             margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
         }
 
         .donation-description {
             color: rgba(255, 255, 255, 0.7);
             line-height: 1.6;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .donate-btn {
             width: 100%;
-            padding: 15px 30px;
-            background: #ff0000;
+            padding: 18px 30px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 18px;
             font-weight: 600;
             cursor: pointer;
+            position: relative;
+            overflow: hidden;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+            box-shadow: 
+                0 4px 25px rgba(255, 0, 0, 0.4),
+                0 0 30px rgba(255, 0, 0, 0.2);
+            animation: button-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes button-glow {
+            0%, 100% { box-shadow: 0 4px 25px rgba(255, 0, 0, 0.4), 0 0 30px rgba(255, 0, 0, 0.2); }
+            50% { box-shadow: 0 4px 35px rgba(255, 0, 0, 0.6), 0 0 50px rgba(255, 0, 0, 0.4); }
+        }
+
+        .donate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+
+        .donate-btn:hover::before {
+            left: 100%;
         }
 
         .donate-btn:hover {
             transform: scale(1.05);
-            box-shadow: 0 8px 30px rgba(255, 0, 0, 0.5);
-            background: #cc0000;
+            box-shadow: 
+                0 8px 40px rgba(255, 0, 0, 0.6),
+                0 0 60px rgba(255, 0, 0, 0.4);
         }
 
         .custom-donation {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 40px;
+            border-radius: 20px;
+            padding: 45px;
             text-align: center;
             margin-bottom: 50px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 0, 0, 0.1);
+            animation: card-entrance 0.8s ease-out 0.7s backwards;
         }
 
         .custom-donation h2 {
             color: white;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
         }
 
         .custom-amount-input {
-            width: 200px;
-            padding: 15px;
-            font-size: 24px;
+            width: 220px;
+            padding: 18px;
+            font-size: 26px;
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
+            border-radius: 12px;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             color: white;
+            transition: all 0.3s ease;
         }
 
         .custom-amount-input:focus {
             outline: none;
             border-color: #ff0000;
-            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
         }
 
         .back-link {
             display: inline-block;
             color: white;
             text-decoration: none;
-            padding: 12px 30px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
+            padding: 15px 35px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
             transition: all 0.3s ease;
             margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .back-link:hover::before {
+            left: 100%;
         }
 
         .back-link:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
         }
 
         .info-section {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 40px;
+            border-radius: 20px;
+            padding: 45px;
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(255, 0, 0, 0.1);
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .info-section h2 {
             color: white;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
         }
 
         .info-section p {
@@ -211,7 +475,6 @@
             margin: 0 auto 20px;
         }
 
-        /* Unified Loading Screen */
         .loading {
             display: none;
             position: fixed;
@@ -221,7 +484,7 @@
             height: 100%;
             background: rgba(0, 0, 0, 0.95);
             color: white;
-            z-index: 1000;
+            z-index: 2000;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -350,6 +613,10 @@
             .info-section h2 {
                 font-size: 20px;
             }
+
+            .orb-1 { width: 300px; height: 300px; }
+            .orb-2 { width: 250px; height: 250px; }
+            .orb-3 { width: 200px; height: 200px; }
         }
 
         @media (max-width: 480px) {
@@ -385,19 +652,26 @@
             }
         }
 
-        /* Touch-friendly active states */
         @media (hover: none) and (pointer: coarse) {
             .donate-btn:active {
                 transform: scale(0.98);
-                background: #cc0000;
+                background: linear-gradient(135deg, #cc0000, #990000);
             }
 
             .back-link:active {
-                background: rgba(255, 255, 255, 0.4);
+                background: rgba(255, 255, 255, 0.3);
             }
 
             .donation-card:active {
                 transform: scale(0.99);
+            }
+        }
+
+        @keyframes ripple-effect {
+            to {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
             }
         }
     </style>
@@ -409,7 +683,16 @@
     </video>
     <div class="video-overlay"></div>
 
-    <!-- Loading Screen -->
+    <div class="gradient-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="scanline-overlay"></div>
+
     <div class="loading" id="loading">
         <img src="/nextgenai-logo.png" alt="NextGenAI" class="loading-logo">
         <h3>Loading Donation Page</h3>
@@ -483,7 +766,7 @@
             <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 20px;">Choose your own donation amount</p>
             <input type="number" class="custom-amount-input" id="customAmount" placeholder="$" min="1">
             <br>
-            <button class="donate-btn" onclick="donateCustom()">Donate Custom Amount</button>
+            <button class="donate-btn" onclick="donateCustom()" style="max-width: 300px;">Donate Custom Amount</button>
         </div>
 
         <div style="text-align: center;">
@@ -492,7 +775,25 @@
     </div>
 
     <script>
-        // Initialize Stripe
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 10) + 's';
+                particle.style.width = (Math.random() * 4 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.opacity = Math.random() * 0.5 + 0.3;
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
         let stripe;
         fetch('/api/stripe-key')
             .then(res => res.json())
@@ -508,7 +809,6 @@
             }
 
             try {
-                // Create payment intent
                 const response = await fetch('/api/create-donation', {
                     method: 'POST',
                     headers: {
@@ -521,10 +821,8 @@
                 const data = await response.json();
 
                 if (data.url) {
-                    // Redirect to Stripe Checkout
                     window.location.href = data.url;
                 } else {
-                    // Fallback to client-side payment
                     alert(`Thank you for your interest in donating $${amount}! Payment processing will be available soon.`);
                 }
             } catch (error) {
@@ -541,6 +839,31 @@
             }
             donate(parseInt(amount));
         }
+
+        document.querySelectorAll('.donate-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const ripple = document.createElement('span');
+                ripple.style.cssText = `
+                    position: absolute;
+                    background: rgba(255, 255, 255, 0.3);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    width: 0;
+                    height: 0;
+                    left: ${x}px;
+                    top: ${y}px;
+                    transform: translate(-50%, -50%);
+                    animation: ripple-effect 0.6s ease-out forwards;
+                `;
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
     </script>
 </body>
 </html>

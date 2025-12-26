@@ -43,9 +43,9 @@
             width: auto;
             height: auto;
             transform: translateX(-50%) translateY(-50%);
-            z-index: -2;
-            opacity: 0.6;
-            filter: brightness(1.2);
+            z-index: -4;
+            opacity: 0.35;
+            filter: brightness(0.8);
         }
 
         /* Dark background fallback */
@@ -56,37 +56,107 @@
             width: 100%;
             height: 100%;
             background: #000;
+            z-index: -5;
+        }
+
+        /* Animated Gradient Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
             z-index: -3;
+            pointer-events: none;
         }
 
-        /* Remove overlay - not needed with black background */
-        .overlay {
-            display: none;
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.4) 0%, rgba(255, 0, 0, 0) 70%);
+            top: -150px;
+            left: -150px;
+            animation: orbFloat1 20s ease-in-out infinite;
         }
 
-        /* Animated background particles */
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(180, 0, 0, 0.35) 0%, rgba(180, 0, 0, 0) 70%);
+            bottom: -100px;
+            right: -100px;
+            animation: orbFloat2 25s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(255, 50, 50, 0.3) 0%, rgba(255, 50, 50, 0) 70%);
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: orbFloat3 30s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(40px, 30px) scale(1.1); }
+            50% { transform: translate(-30px, 50px) scale(0.95); }
+            75% { transform: translate(50px, -20px) scale(1.05); }
+        }
+
+        @keyframes orbFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, -40px) scale(1.15); }
+            66% { transform: translate(40px, -30px) scale(0.9); }
+        }
+
+        @keyframes orbFloat3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.03),
+                rgba(0, 0, 0, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            opacity: 0.4;
+        }
+
+        /* Animated Particles */
         .particles {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 0;
+            z-index: -1;
             pointer-events: none;
+            overflow: hidden;
         }
 
         .particle {
             position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 100, 100, 0.7);
             border-radius: 50%;
             animation: float-particle linear infinite;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.6);
         }
 
         @keyframes float-particle {
-            from {
-                transform: translateY(100vh) translateX(0);
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
                 opacity: 0;
             }
             10% {
@@ -95,8 +165,8 @@
             90% {
                 opacity: 1;
             }
-            to {
-                transform: translateY(-100vh) translateX(100px);
+            100% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
                 opacity: 0;
             }
         }
@@ -107,57 +177,101 @@
             margin: 0 auto;
             padding: 20px;
             position: relative;
-            z-index: 1;
+            z-index: 2;
         }
 
-        /* Logo */
+        /* Logo with Glow and Pulse */
         .logo-container {
             text-align: center;
             margin-bottom: 30px;
-            animation: float 3s ease-in-out infinite;
+            animation: float 4s ease-in-out infinite, fadeInDown 1s ease-out;
         }
 
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .logo-img {
             width: 220px;
             height: auto;
-            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
-            animation: pulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8)) drop-shadow(0 0 60px rgba(255, 0, 0, 0.4));
+            animation: logoPulse 2.5s ease-in-out infinite;
         }
         
-        @keyframes pulse {
+        @keyframes logoPulse {
             0%, 100% {
-                filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+                filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8)) drop-shadow(0 0 60px rgba(255, 0, 0, 0.4));
                 transform: scale(1);
             }
             50% {
-                filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8));
-                transform: scale(1.05);
+                filter: drop-shadow(0 0 50px rgba(255, 0, 0, 1)) drop-shadow(0 0 100px rgba(255, 0, 0, 0.7));
+                transform: scale(1.03);
             }
         }
 
+        /* Glassmorphism Auth Container */
         .auth-container {
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(15, 15, 15, 0.5);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.7),
+                0 0 50px rgba(255, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             overflow: hidden;
             width: 100%;
             max-width: 480px;
             margin: 0 auto;
-            animation: fadeInUp 0.8s ease-out;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+            position: relative;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.6), transparent);
+            animation: borderGlow 4s linear infinite;
+        }
+
+        .auth-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: -100%;
+            width: 200%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.6), transparent);
+            animation: borderGlow 4s linear infinite reverse;
+        }
+
+        @keyframes borderGlow {
+            0% { left: -100%; }
+            100% { left: 100%; }
         }
 
         @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(30px);
+                transform: translateY(50px);
             }
             to {
                 opacity: 1;
@@ -166,121 +280,233 @@
         }
 
         .auth-header {
-            background: transparent;
+            background: linear-gradient(180deg, rgba(255, 0, 0, 0.08) 0%, transparent 100%);
             color: white;
-            padding: 30px;
+            padding: 35px 30px;
             text-align: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            animation: fadeInUp 0.8s ease-out 0.3s both;
         }
 
         .auth-header h1 {
             font-size: 28px;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            letter-spacing: 1px;
         }
 
         .auth-header p {
-            opacity: 0.95;
+            opacity: 0.75;
             font-size: 14px;
-            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+            color: rgba(255, 255, 255, 0.85);
         }
 
         .auth-body {
-            padding: 30px;
+            padding: 35px;
             background: transparent;
         }
 
         .tab-buttons {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
         }
 
         .tab-btn {
             flex: 1;
-            padding: 12px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border-radius: 8px;
+            padding: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+
+        .tab-btn:hover {
+            border-color: rgba(255, 0, 0, 0.5);
+            background: rgba(255, 0, 0, 0.08);
+            color: white;
         }
 
         .tab-btn.active {
-            background: #ff0000;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
             border-color: #ff0000;
             color: white;
-            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+            box-shadow: 
+                0 0 35px rgba(255, 0, 0, 0.5),
+                0 4px 20px rgba(255, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            animation: buttonGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 35px rgba(255, 0, 0, 0.5),
+                    0 4px 20px rgba(255, 0, 0, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                box-shadow: 
+                    0 0 50px rgba(255, 0, 0, 0.7),
+                    0 4px 30px rgba(255, 0, 0, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            animation: fadeInUp 0.8s ease-out both;
         }
+
+        .form-group:nth-child(1) { animation-delay: 0.5s; }
+        .form-group:nth-child(2) { animation-delay: 0.6s; }
+        .form-group:nth-child(3) { animation-delay: 0.7s; }
+        .form-group:nth-child(4) { animation-delay: 0.8s; }
+        .form-group:nth-child(5) { animation-delay: 0.9s; }
 
         .form-label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-weight: 600;
-            color: white;
+            color: rgba(255, 255, 255, 0.9);
             font-size: 14px;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.5px;
         }
 
         .form-input {
             width: 100%;
-            padding: 12px 16px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.1);
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             color: white;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
         }
 
         .form-input::placeholder {
-            color: rgba(255, 255, 255, 0.6);
+            color: rgba(255, 255, 255, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus::placeholder {
+            opacity: 0;
+            transform: translateX(10px);
         }
 
         .form-input:focus {
             outline: none;
             border-color: #ff0000;
-            background: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+            background: rgba(255, 0, 0, 0.06);
+            box-shadow: 
+                0 0 0 4px rgba(255, 0, 0, 0.12),
+                0 0 40px rgba(255, 0, 0, 0.35),
+                inset 0 0 20px rgba(255, 0, 0, 0.05);
+            animation: inputPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes inputPulse {
+            0%, 100% {
+                box-shadow: 
+                    0 0 0 4px rgba(255, 0, 0, 0.12),
+                    0 0 40px rgba(255, 0, 0, 0.35),
+                    inset 0 0 20px rgba(255, 0, 0, 0.05);
+            }
+            50% {
+                box-shadow: 
+                    0 0 0 4px rgba(255, 0, 0, 0.2),
+                    0 0 60px rgba(255, 0, 0, 0.5),
+                    inset 0 0 30px rgba(255, 0, 0, 0.08);
+            }
         }
 
         .submit-btn {
             width: 100%;
-            padding: 14px;
-            background: #ff0000;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
-            margin-top: 10px;
+            margin-top: 15px;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+            letter-spacing: 2px;
+            box-shadow: 
+                0 0 35px rgba(255, 0, 0, 0.4),
+                0 4px 25px rgba(255, 0, 0, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            min-height: 52px;
+            gap: 10px;
+            min-height: 56px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out 1s both, buttonPulse 2.5s ease-in-out infinite 1.5s;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% {
+                box-shadow: 
+                    0 0 35px rgba(255, 0, 0, 0.4),
+                    0 4px 25px rgba(255, 0, 0, 0.35);
+            }
+            50% {
+                box-shadow: 
+                    0 0 55px rgba(255, 0, 0, 0.6),
+                    0 4px 35px rgba(255, 0, 0, 0.5);
+            }
         }
 
         .submit-btn:disabled {
             opacity: 0.7;
             cursor: not-allowed;
-            background: #cc0000;
+            background: linear-gradient(135deg, #880000 0%, #550000 100%);
+            animation: none;
         }
 
         .submit-btn.loading {
@@ -288,8 +514,8 @@
         }
 
         .loader-spinner {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border: 2px solid rgba(255, 255, 255, 0.3);
             border-top-color: white;
             border-radius: 50%;
@@ -301,95 +527,100 @@
         }
 
         .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(255, 0, 0, 0.5);
-            background: #cc0000;
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 70px rgba(255, 0, 0, 0.7),
+                0 10px 45px rgba(255, 0, 0, 0.5);
         }
 
         .error-message {
             color: #fff;
             font-size: 14px;
-            margin-top: 10px;
-            padding: 10px;
-            background: rgba(231, 76, 60, 0.8);
+            margin-top: 15px;
+            padding: 14px 18px;
+            background: rgba(231, 76, 60, 0.25);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            border-radius: 5px;
+            border-radius: 12px;
+            border: 1px solid rgba(231, 76, 60, 0.5);
             display: none;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            animation: shakeError 0.5s ease;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
         }
 
         .success-message {
             color: #fff;
             font-size: 14px;
-            margin-top: 10px;
-            padding: 10px;
-            background: rgba(39, 174, 96, 0.8);
+            margin-top: 15px;
+            padding: 14px 18px;
+            background: rgba(39, 174, 96, 0.25);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            border-radius: 5px;
+            border-radius: 12px;
+            border: 1px solid rgba(39, 174, 96, 0.5);
             display: none;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
         }
 
         .room-section {
-            margin-top: 30px;
-            padding-top: 30px;
-            border-top: 2px solid rgba(255, 255, 255, 0.2);
+            margin-top: 35px;
+            padding-top: 35px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            animation: fadeInUp 0.8s ease-out;
         }
 
         .room-section h3 {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             color: white;
-            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            text-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+            letter-spacing: 0.5px;
         }
 
         .room-list {
             display: grid;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 20px;
         }
 
         .search-container {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
         .search-input {
             flex: 1;
-            padding: 12px 16px;
-            border: 2px solid rgba(255, 0, 0, 0.3);
-            background: rgba(255, 255, 255, 0.1);
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.04);
             backdrop-filter: blur(10px);
             color: white;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s ease;
+            transition: all 0.4s ease;
         }
 
         .search-input::placeholder {
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.35);
         }
 
         .search-input:focus {
             outline: none;
             border-color: #ff0000;
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+            background: rgba(255, 0, 0, 0.06);
+            box-shadow: 0 0 35px rgba(255, 0, 0, 0.35);
         }
 
         .search-clear-btn {
-            padding: 12px 20px;
-            background: rgba(255, 0, 0, 0.2);
-            border: 1px solid #ff0000;
+            padding: 14px 22px;
+            background: rgba(255, 0, 0, 0.12);
+            border: 1px solid rgba(255, 0, 0, 0.4);
             color: white;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             font-weight: 600;
             transition: all 0.3s ease;
@@ -397,17 +628,18 @@
         }
 
         .search-clear-btn:hover {
-            background: rgba(255, 0, 0, 0.3);
-            transform: scale(1.05);
+            background: rgba(255, 0, 0, 0.25);
+            border-color: #ff0000;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.35);
         }
 
         .room-card {
-            padding: 15px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.1);
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
@@ -416,82 +648,71 @@
         }
 
         .room-card:hover {
-            border-color: #ff0000;
-            background: rgba(255, 0, 0, 0.1);
+            border-color: rgba(255, 0, 0, 0.5);
+            background: rgba(255, 0, 0, 0.08);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.25);
+            transform: translateX(6px);
         }
 
         .room-card.selected {
             border-color: #ff0000;
-            background: rgba(255, 0, 0, 0.2);
+            background: rgba(255, 0, 0, 0.12);
+            box-shadow: 0 0 35px rgba(255, 0, 0, 0.35);
         }
 
         .room-name {
             font-weight: 600;
             color: white;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
         }
 
         .room-badge {
             font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
             color: white;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
+            font-weight: 500;
         }
 
         .room-badge.public {
-            background: rgba(39, 174, 96, 0.4);
-            color: white;
+            background: rgba(39, 174, 96, 0.25);
+            border: 1px solid rgba(39, 174, 96, 0.5);
+            color: #4ade80;
         }
 
         .room-badge.private {
-            background: rgba(231, 76, 60, 0.4);
-            color: white;
+            background: rgba(231, 76, 60, 0.25);
+            border: 1px solid rgba(231, 76, 60, 0.5);
+            color: #f87171;
         }
 
         .toggle-section {
-            margin-top: 20px;
+            margin-top: 25px;
             text-align: center;
         }
 
         .toggle-link {
-            color: #ff0000;
+            color: #ff4444;
             text-decoration: none;
             font-weight: 600;
             cursor: pointer;
-            padding: 8px 16px;
-            border-radius: 8px;
+            padding: 12px 22px;
+            border-radius: 12px;
             display: inline-block;
             transition: all 0.3s ease;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
         }
 
         .toggle-link:hover {
-            text-decoration: underline;
+            text-shadow: 0 0 30px rgba(255, 0, 0, 0.7);
             transform: translateY(-2px);
-        }
-
-        .toggle-link:hover {
-            text-decoration: underline;
+            color: #ff6666;
         }
 
         .hidden {
             display: none !important;
-        }
-
-        .loader {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
         }
 
         /* Unified Loading Screen */
@@ -502,9 +723,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(0, 0, 0, 0.98);
             color: white;
-            z-index: 1000;
+            z-index: 2000;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -519,38 +740,35 @@
             width: 120px;
             height: 120px;
             margin-bottom: 20px;
-            animation: pulse-load 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse-load {
-            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5)); }
-            50% { filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8)); }
+            animation: logoPulse 2s ease-in-out infinite;
         }
 
         .loading h3 {
             font-size: 24px;
             margin: 0;
             color: white;
+            text-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
         }
 
         .loading p {
             font-size: 16px;
-            opacity: 0.8;
+            opacity: 0.65;
             margin: 10px 0 0 0;
         }
 
         .loader-dots {
             display: flex;
-            gap: 8px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-top: 25px;
         }
 
         .loader-dot {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: #ff0000;
             animation: bounce-dot 1.4s infinite;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
         }
 
         .loader-dot:nth-child(1) { animation-delay: 0s; }
@@ -558,8 +776,8 @@
         .loader-dot:nth-child(3) { animation-delay: 0.4s; }
 
         @keyframes bounce-dot {
-            0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
-            30% { transform: translateY(-15px); opacity: 1; }
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+            30% { transform: translateY(-20px); opacity: 1; }
         }
 
         /* Mobile-first responsive design */
@@ -584,11 +802,11 @@
 
             .auth-container {
                 max-width: 100%;
-                border-radius: 16px;
+                border-radius: 20px;
             }
 
             .auth-header {
-                padding: 20px;
+                padding: 25px 20px;
             }
 
             .auth-header h1 {
@@ -596,17 +814,17 @@
             }
 
             .auth-body {
-                padding: 20px;
+                padding: 25px 20px;
             }
 
-            /* Reduce particles on mobile for performance */
-            .particle {
-                display: none;
+            .orb-1, .orb-2, .orb-3 {
+                filter: blur(60px);
+                opacity: 0.4;
             }
 
-            .particle:nth-child(-n+10) {
-                display: block;
-            }
+            .orb-1 { width: 280px; height: 280px; }
+            .orb-2 { width: 220px; height: 220px; }
+            .orb-3 { width: 200px; height: 200px; }
         }
 
         @media (max-width: 480px) {
@@ -639,7 +857,7 @@
             .form-input {
                 padding: 14px 16px;
                 min-height: 48px;
-                font-size: 16px; /* Prevents iOS zoom on focus */
+                font-size: 16px;
             }
 
             .submit-btn {
@@ -662,8 +880,6 @@
             .room-card {
                 padding: 16px;
                 min-height: 54px;
-                display: flex;
-                align-items: center;
             }
 
             .toggle-link {
@@ -674,18 +890,17 @@
             }
         }
 
-        /* Extra small screens */
         @media (max-width: 360px) {
             .logo-img {
                 width: 120px;
             }
 
             .auth-header {
-                padding: 15px;
+                padding: 20px 15px;
             }
 
             .auth-body {
-                padding: 15px;
+                padding: 20px 15px;
             }
 
             .auth-header h1 {
@@ -702,7 +917,6 @@
             }
         }
 
-        /* Touch-friendly active states */
         @media (hover: none) and (pointer: coarse) {
             .tab-btn:active {
                 transform: scale(0.98);
@@ -710,20 +924,13 @@
 
             .submit-btn:active {
                 transform: scale(0.98);
-                background: #cc0000;
             }
 
             .room-card:active {
                 transform: scale(0.99);
-                background: rgba(255, 0, 0, 0.15);
-            }
-
-            .toggle-link:active {
-                opacity: 0.7;
             }
         }
 
-        /* Landscape phone orientation */
         @media (max-height: 500px) and (orientation: landscape) {
             .logo-container {
                 margin-bottom: 10px;
@@ -748,18 +955,22 @@
     </style>
 </head>
 <body>
-    <!-- Animated Gradient Background (shows when video fails to load) -->
+    <!-- Dark background fallback -->
     <div class="gradient-background"></div>
+    
+    <!-- Animated Gradient Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
     
     <!-- Video Background -->
     <video class="video-background" autoplay muted loop playsinline>
         <source src="/background-video.mp4" type="video/mp4">
         <source src="/background-video.webm" type="video/webm">
-        Your browser does not support the video tag.
     </video>
     
-    <!-- Dark Overlay -->
-    <div class="overlay"></div>
+    <!-- Scanline Overlay -->
+    <div class="scanlines"></div>
     
     <!-- Animated Particles -->
     <div class="particles" id="particles"></div>
@@ -777,7 +988,7 @@
     </div>
 
     <div class="container">
-        <!-- Logo -->
+        <!-- Logo with Glow and Pulse -->
         <div class="logo-container">
             <img src="/nextgenai-logo.png" alt="NextGenAI Technology" class="logo-img" />
         </div>
@@ -848,22 +1059,18 @@
                     
                     <!-- My Rooms -->
                     <div id="myRoomsSection">
-                        <h4 style="margin-bottom: 10px; color: white; text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);">My Rooms</h4>
-                        <div class="room-list" id="myRoomsList">
-                            <!-- Dynamically populated -->
-                        </div>
+                        <h4 style="margin-bottom: 12px; color: rgba(255,255,255,0.85); font-size: 14px; letter-spacing: 0.5px;">My Rooms</h4>
+                        <div class="room-list" id="myRoomsList"></div>
                     </div>
 
                     <!-- Public Rooms -->
                     <div id="publicRoomsSection">
-                        <h4 style="margin-bottom: 10px; color: white; text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);">Public Rooms</h4>
-                        <div class="room-list" id="publicRoomsList">
-                            <!-- Dynamically populated -->
-                        </div>
+                        <h4 style="margin-bottom: 12px; color: rgba(255,255,255,0.85); font-size: 14px; letter-spacing: 0.5px;">Public Rooms</h4>
+                        <div class="room-list" id="publicRoomsList"></div>
                     </div>
 
                     <!-- No Results -->
-                    <div id="noResults" style="display: none; text-align: center; color: rgba(255, 255, 255, 0.7); padding: 20px;">
+                    <div id="noResults" style="display: none; text-align: center; color: rgba(255, 255, 255, 0.55); padding: 25px;">
                         <p>No rooms found matching your search.</p>
                     </div>
 
@@ -899,8 +1106,8 @@
                             <input type="text" class="form-input" id="newRoomDescription" placeholder="Room description (optional)">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">
-                                <input type="checkbox" id="newRoomPublic" checked> Make room public
+                            <label class="form-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="newRoomPublic" checked style="width: 18px; height: 18px; accent-color: #ff0000;"> Make room public
                             </label>
                         </div>
                         <div class="form-group" id="roomPasswordGroup" style="display: none;">
@@ -916,6 +1123,27 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        // Create floating particles with varied sizes
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 45;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 25 + 's';
+                particle.style.animationDuration = (18 + Math.random() * 25) + 's';
+                const size = 2 + Math.random() * 4;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.opacity = 0.3 + Math.random() * 0.5;
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+
         // Store auth token and user info
         let authToken = localStorage.getItem('authToken');
         let currentUser = null;
@@ -980,7 +1208,7 @@
                 left: 0;
                 width: 100%;
                 height: 100%;
-                background: rgba(0, 0, 0, 0.95);
+                background: rgba(0, 0, 0, 0.98);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -989,7 +1217,6 @@
             `;
             document.body.appendChild(greeting);
             
-            // Add greeting styles
             const style = document.createElement('style');
             style.textContent = `
                 .greeting-content {
@@ -1000,17 +1227,18 @@
                 .greeting-logo {
                     width: 150px;
                     margin-bottom: 20px;
-                    filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.6));
+                    filter: drop-shadow(0 0 50px rgba(255, 0, 0, 0.8));
                 }
                 .greeting-content h2 {
                     font-size: 36px;
                     margin-bottom: 10px;
                     color: #ff0000;
                     font-weight: 700;
+                    text-shadow: 0 0 40px rgba(255, 0, 0, 0.6);
                 }
                 .greeting-content p {
                     font-size: 18px;
-                    opacity: 0.8;
+                    opacity: 0.75;
                     margin-bottom: 30px;
                 }
                 .loading-bar {
@@ -1026,6 +1254,7 @@
                     height: 100%;
                     background: linear-gradient(90deg, #ff0000, #ff6666);
                     animation: loading 1.5s ease;
+                    box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
                 }
                 @keyframes loading {
                     from { transform: translateX(-100%); }
@@ -1101,10 +1330,8 @@
                     
                     showSuccess('Login successful! Loading rooms...');
                     
-                    // Show greeting animation
                     showGreeting(currentUser.displayName || currentUser.username);
                     
-                    // Show room selection after greeting
                     setTimeout(() => {
                         showRoomSelection();
                     }, 2500);
@@ -1136,7 +1363,6 @@
                 return;
             }
 
-            // Validate email format
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(email)) {
                 showError('Please enter a valid email address');
@@ -1208,17 +1434,14 @@
             publicRoomsList.innerHTML = '<p style="color: #ff0000; text-align: center; padding: 20px;">⏳ Loading rooms...</p>';
 
             try {
-                // Load my rooms
                 const myRoomsResponse = await fetch('/api/rooms/my-rooms', {
                     headers: { 'Authorization': `Bearer ${authToken}` }
                 });
                 const myRooms = await myRoomsResponse.json();
 
-                // Load public rooms
                 const publicRoomsResponse = await fetch('/api/rooms/public');
                 const publicRooms = await publicRoomsResponse.json();
 
-                // Display my rooms
                 myRoomsList.innerHTML = '';
                 
                 if (myRooms.length > 0) {
@@ -1227,10 +1450,9 @@
                         myRoomsList.appendChild(roomCard);
                     });
                 } else {
-                    myRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">No rooms joined yet</p>';
+                    myRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.6);">No rooms joined yet</p>';
                 }
 
-                // Display public rooms
                 publicRoomsList.innerHTML = '';
                 
                 if (publicRooms.length > 0) {
@@ -1239,19 +1461,17 @@
                         publicRoomsList.appendChild(roomCard);
                     });
                 } else {
-                    publicRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">No public rooms available</p>';
+                    publicRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.6);">No public rooms available</p>';
                 }
             } catch (error) {
                 showError('Failed to load rooms');
-                myRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Error loading rooms</p>';
-                publicRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Error loading rooms</p>';
+                myRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Error loading rooms</p>';
+                publicRoomsList.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Error loading rooms</p>';
             }
         }
 
-        // Store all rooms for search
         let allRooms = { my: [], public: [] };
 
-        // Create room card
         function createRoomCard(room, isPublic) {
             const card = document.createElement('div');
             card.className = 'room-card';
@@ -1260,7 +1480,7 @@
             card.innerHTML = `
                 <div>
                     <div class="room-name">${room.name}</div>
-                    ${room.description ? `<small style="color: rgba(255,255,255,0.7);">${room.description}</small>` : ''}
+                    ${room.description ? `<small style="color: rgba(255,255,255,0.6);">${room.description}</small>` : ''}
                 </div>
                 <span class="room-badge ${isPublic ? 'public' : 'private'}">
                     ${isPublic ? 'Public' : 'Private'}
@@ -1272,7 +1492,6 @@
             return card;
         }
 
-        // Search functionality
         function filterRooms(searchQuery) {
             const query = searchQuery.toLowerCase().trim();
             const myRoomsList = document.getElementById('myRoomsList');
@@ -1281,7 +1500,6 @@
             
             let visibleCount = 0;
 
-            // Filter my rooms
             const myCards = myRoomsList.querySelectorAll('.room-card');
             myCards.forEach(card => {
                 const name = card.getAttribute('data-room-name');
@@ -1291,7 +1509,6 @@
                 if (matches) visibleCount++;
             });
 
-            // Filter public rooms
             const publicCards = publicRoomsList.querySelectorAll('.room-card');
             publicCards.forEach(card => {
                 const name = card.getAttribute('data-room-name');
@@ -1301,7 +1518,6 @@
                 if (matches) visibleCount++;
             });
 
-            // Show "no results" message
             if (query && visibleCount === 0) {
                 noResults.style.display = 'block';
             } else {
@@ -1309,19 +1525,16 @@
             }
         }
 
-        // Search input listener
         document.getElementById('roomSearch').addEventListener('input', (e) => {
             filterRooms(e.target.value);
         });
 
-        // Clear search button
         document.getElementById('searchClearBtn').addEventListener('click', () => {
             document.getElementById('roomSearch').value = '';
             filterRooms('');
             document.getElementById('roomSearch').focus();
         });
 
-        // Join room
         async function joinRoom(roomName, roomPassword) {
             try {
                 showSuccess('⏳ Joining room...');
@@ -1337,7 +1550,6 @@
                 const data = await response.json();
 
                 if (response.ok && data.success) {
-                    // Store room info and redirect to chat
                     localStorage.setItem('currentRoom', JSON.stringify(data.room));
                     window.location.href = '/chat.html';
                 } else {
@@ -1355,7 +1567,6 @@
             }
         }
 
-        // Join private room
         document.getElementById('joinPrivateBtn').addEventListener('click', () => {
             const roomName = document.getElementById('privateRoomName').value.trim();
             const roomPassword = document.getElementById('privateRoomPassword').value;
@@ -1368,7 +1579,6 @@
             joinRoom(roomName, roomPassword);
         });
 
-        // Create room
         document.getElementById('createRoomBtn').addEventListener('click', async () => {
             const createBtn = document.getElementById('createRoomBtn');
             const name = document.getElementById('newRoomName').value.trim();
@@ -1427,7 +1637,6 @@
             }
         });
 
-        // Check if already logged in
         async function checkAuth() {
             if (authToken) {
                 try {
@@ -1450,24 +1659,6 @@
                 }
             }
         }
-
-        // Create floating particles
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            const particleCount = 30;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 20 + 's';
-                particle.style.animationDuration = (20 + Math.random() * 20) + 's';
-                particlesContainer.appendChild(particle);
-            }
-        }
-        
-        // Initialize particles
-        createParticles();
         
         // Handle video loading and fallback
         const video = document.querySelector('.video-background');
@@ -1484,7 +1675,6 @@
                 video.style.display = 'none';
             });
             
-            // Force video to play on user interaction if autoplay fails
             document.addEventListener('click', function() {
                 if (video.paused) {
                     video.play().catch(err => console.log('Play failed:', err));
@@ -1492,7 +1682,6 @@
             }, { once: true });
         }
         
-        // Initialize
         checkAuth();
     </script>
 </body>

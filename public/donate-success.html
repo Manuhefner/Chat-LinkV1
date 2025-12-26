@@ -31,7 +31,7 @@
             width: auto;
             height: auto;
             transform: translateX(-50%) translateY(-50%);
-            z-index: -2;
+            z-index: -3;
             background: #000;
             opacity: 0.6;
         }
@@ -43,93 +43,396 @@
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.5);
+            z-index: -2;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 0, 0, 0.03) 2px,
+                rgba(0, 0, 0, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .gradient-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             z-index: -1;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float-orb 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.4) 0%, transparent 70%);
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(139, 0, 0, 0.3) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -7s;
+            animation-duration: 25s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(0, 200, 100, 0.3) 0%, transparent 70%);
+            top: 40%;
+            left: 60%;
+            animation-delay: -14s;
+            animation-duration: 22s;
+        }
+
+        @keyframes float-orb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -30px) scale(1.1); }
+            50% { transform: translate(-30px, 50px) scale(0.9); }
+            75% { transform: translate(-50px, -20px) scale(1.05); }
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            animation: confetti-fall linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .celebration-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .celebration-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: celebration-float ease-out forwards;
+        }
+
+        @keyframes celebration-float {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-200px) scale(0);
+                opacity: 0;
+            }
         }
 
         .success-container {
             text-align: center;
-            padding: 40px;
-            max-width: 600px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            padding: 50px;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
+            border-radius: 25px;
             margin: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(255, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: container-entrance 1s ease-out;
+        }
+
+        @keyframes container-entrance {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .success-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 27px;
+            background: linear-gradient(45deg, rgba(255, 0, 0, 0.5), transparent, rgba(0, 255, 100, 0.5), transparent, rgba(255, 0, 0, 0.5));
+            background-size: 400% 400%;
+            z-index: -1;
+            animation: border-glow-rotate 4s linear infinite;
+        }
+
+        @keyframes border-glow-rotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         .logo {
             width: 120px;
             height: 120px;
             margin-bottom: 30px;
-            filter: drop-shadow(0 4px 8px rgba(255, 0, 0, 0.3));
+            filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+            animation: logo-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes logo-glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 0, 0, 0.8)); }
         }
 
         .checkmark {
-            width: 100px;
-            height: 100px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            background: linear-gradient(135deg, #00c853 0%, #00a847 50%, #008f3d 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 30px;
-            animation: pulse 2s ease-in-out infinite;
+            margin: 0 auto 35px;
+            position: relative;
+            animation: checkmark-entrance 0.8s ease-out 0.3s backwards, checkmark-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes checkmark-entrance {
+            from {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes checkmark-glow {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 30px rgba(0, 200, 83, 0.5),
+                    0 0 60px rgba(0, 200, 83, 0.3),
+                    inset 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 50px rgba(0, 200, 83, 0.7),
+                    0 0 100px rgba(0, 200, 83, 0.5),
+                    inset 0 0 30px rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        .checkmark::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.2));
         }
 
         .checkmark svg {
-            width: 50px;
-            height: 50px;
+            width: 60px;
+            height: 60px;
             stroke: white;
             stroke-width: 3;
             fill: none;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            animation: checkmark-draw 0.8s ease-out 0.5s backwards;
         }
 
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.5); }
-            50% { box-shadow: 0 0 40px rgba(255, 0, 0, 0.8); }
+        @keyframes checkmark-draw {
+            from {
+                stroke-dasharray: 100;
+                stroke-dashoffset: 100;
+            }
+            to {
+                stroke-dasharray: 100;
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .checkmark svg polyline {
+            stroke-dasharray: 50;
+            stroke-dashoffset: 0;
         }
 
         h1 {
-            font-size: 36px;
+            font-size: 42px;
             margin-bottom: 15px;
             color: white;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            animation: text-entrance 0.8s ease-out 0.4s backwards;
+        }
+
+        @keyframes text-entrance {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .amount {
-            font-size: 48px;
+            font-size: 56px;
             font-weight: bold;
-            color: #ff0000;
-            margin-bottom: 20px;
+            background: linear-gradient(135deg, #00c853, #00ff6a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 15px rgba(0, 200, 83, 0.5));
+            animation: amount-entrance 0.8s ease-out 0.5s backwards, amount-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes amount-entrance {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes amount-pulse {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 200, 83, 0.5)); }
+            50% { filter: drop-shadow(0 0 30px rgba(0, 200, 83, 0.8)); }
         }
 
         p {
             color: rgba(255, 255, 255, 0.8);
             font-size: 18px;
-            line-height: 1.6;
-            margin-bottom: 30px;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            animation: text-entrance 0.8s ease-out 0.6s backwards;
         }
 
         .back-btn {
             display: inline-block;
-            padding: 15px 40px;
-            background: #ff0000;
+            padding: 18px 50px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
             color: white;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 14px;
             font-size: 18px;
             font-weight: 600;
+            position: relative;
+            overflow: hidden;
             transition: all 0.3s ease;
             min-height: 48px;
+            box-shadow: 
+                0 4px 25px rgba(255, 0, 0, 0.4),
+                0 0 30px rgba(255, 0, 0, 0.2);
+            animation: button-entrance 0.8s ease-out 0.7s backwards, button-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes button-entrance {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes button-glow {
+            0%, 100% { box-shadow: 0 4px 25px rgba(255, 0, 0, 0.4), 0 0 30px rgba(255, 0, 0, 0.2); }
+            50% { box-shadow: 0 4px 35px rgba(255, 0, 0, 0.6), 0 0 50px rgba(255, 0, 0, 0.4); }
+        }
+
+        .back-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transition: left 0.5s ease;
+        }
+
+        .back-btn:hover::before {
+            left: 100%;
         }
 
         .back-btn:hover {
-            background: #cc0000;
             transform: scale(1.05);
+            box-shadow: 
+                0 8px 40px rgba(255, 0, 0, 0.6),
+                0 0 60px rgba(255, 0, 0, 0.4);
         }
 
         @media (max-width: 768px) {
             .success-container {
-                padding: 30px 20px;
+                padding: 35px 25px;
                 margin: 15px;
             }
 
@@ -139,13 +442,13 @@
             }
 
             .checkmark {
-                width: 80px;
-                height: 80px;
+                width: 90px;
+                height: 90px;
             }
 
             .checkmark svg {
-                width: 40px;
-                height: 40px;
+                width: 45px;
+                height: 45px;
             }
 
             h1 {
@@ -153,18 +456,22 @@
             }
 
             .amount {
-                font-size: 36px;
+                font-size: 40px;
             }
 
             p {
                 font-size: 16px;
             }
+
+            .orb-1 { width: 250px; height: 250px; }
+            .orb-2 { width: 200px; height: 200px; }
+            .orb-3 { width: 180px; height: 180px; }
         }
 
         @media (hover: none) and (pointer: coarse) {
             .back-btn:active {
                 transform: scale(0.98);
-                background: #cc0000;
+                background: linear-gradient(135deg, #cc0000, #990000);
             }
         }
     </style>
@@ -174,6 +481,17 @@
         <source src="/background-video.mp4" type="video/mp4">
     </video>
     <div class="video-overlay"></div>
+
+    <div class="gradient-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="confetti-container" id="confetti"></div>
+    <div class="celebration-particles" id="celebration"></div>
+
+    <div class="scanline-overlay"></div>
 
     <div class="success-container">
         <img src="/nextgenai-logo.png" alt="NextGenAI Technology" class="logo">
@@ -197,6 +515,54 @@
         if (amount) {
             document.getElementById('donationAmount').textContent = `$${amount}`;
         }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti');
+            const colors = ['#ff0000', '#00c853', '#ffeb3b', '#2196f3', '#e91e63', '#ff9800', '#9c27b0'];
+            const confettiCount = 80;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        function createCelebrationParticles() {
+            const container = document.getElementById('celebration');
+            const colors = ['#00c853', '#00ff6a', '#ffeb3b', '#ff0000'];
+            
+            setInterval(() => {
+                for (let i = 0; i < 3; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'celebration-particle';
+                    particle.style.left = (30 + Math.random() * 40) + '%';
+                    particle.style.bottom = '40%';
+                    particle.style.width = (Math.random() * 8 + 4) + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.boxShadow = `0 0 10px ${particle.style.backgroundColor}`;
+                    particle.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 3000);
+                }
+            }, 500);
+        }
+
+        setTimeout(createConfetti, 500);
+        setTimeout(createCelebrationParticles, 1000);
     </script>
 </body>
 </html>
