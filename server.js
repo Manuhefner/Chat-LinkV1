@@ -14,6 +14,50 @@ const stripe = require("stripe")(
 const multer = require("multer");
 const fs = require("fs").promises;
 const { v4: uuidv4 } = require("uuid");
+const sgMail = require("@sendgrid/mail");
+
+// SendGrid Integration - Replit Connector
+async function getSendGridClient() {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY 
+    ? 'repl ' + process.env.REPL_IDENTITY 
+    : process.env.WEB_REPL_RENEWAL 
+    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+    : null;
+
+  if (!xReplitToken || !hostname) {
+    console.log('SendGrid: Replit connector not available');
+    return null;
+  }
+
+  try {
+    const response = await fetch(
+      'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=sendgrid',
+      {
+        headers: {
+          'Accept': 'application/json',
+          'X_REPLIT_TOKEN': xReplitToken
+        }
+      }
+    );
+    const data = await response.json();
+    const connectionSettings = data.items?.[0];
+
+    if (!connectionSettings || !connectionSettings.settings?.api_key || !connectionSettings.settings?.from_email) {
+      console.log('SendGrid: Connection not configured');
+      return null;
+    }
+
+    sgMail.setApiKey(connectionSettings.settings.api_key);
+    return {
+      client: sgMail,
+      fromEmail: connectionSettings.settings.from_email
+    };
+  } catch (error) {
+    console.error('SendGrid: Failed to get credentials', error);
+    return null;
+  }
+}
 
 // Import schema
 const schema = require("./shared/schema");
@@ -723,21 +767,69 @@ app.post("/api/rooms/invite", async (req, res) => {
       expiresAt,
     });
 
-    // For now, log the invite (email sending will be added with SendGrid)
-    console.log(`Room invite created:
-      - Room: ${room.name}
-      - Inviter: ${inviter.displayName || inviter.username}
-      - Email: ${email}
-      - Token: ${inviteToken}
-      - Message: ${message || "No message"}
-    `);
+    // Get the base URL for invite link
+    const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+      : `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || 'chatlink-nextgenai.com'}`;
+    const inviteLink = `${baseUrl}/login.html?invite=${inviteToken}`;
 
-    // TODO: Send actual email when SendGrid is configured
-    // For now, return success (invite is stored in database)
+    // Try to send email via SendGrid
+    let emailSent = false;
+    try {
+      const sendgrid = await getSendGridClient();
+      if (sendgrid) {
+        const emailContent = {
+          to: email,
+          from: sendgrid.fromEmail,
+          subject: `You're invited to join "${room.name}" on ChatLink NextGenAI`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #0a0a0a; color: #fff; padding: 40px; border-radius: 16px;">
+              <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #ff0000; margin: 0;">ChatLink NextGenAI</h1>
+                <p style="color: #888; margin-top: 5px;">Secure Private Messaging</p>
+              </div>
+              
+              <div style="background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; border: 1px solid rgba(255,0,0,0.3);">
+                <h2 style="margin-top: 0; color: #fff;">You're Invited!</h2>
+                <p style="color: #ccc; line-height: 1.6;">
+                  <strong style="color: #ff0000;">${inviter.displayName || inviter.username}</strong> has invited you to join the chat room <strong style="color: #ff0000;">"${room.name}"</strong>.
+                </p>
+                ${message ? `<p style="color: #aaa; font-style: italic; border-left: 3px solid #ff0000; padding-left: 15px; margin: 20px 0;">"${message}"</p>` : ''}
+                
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="${inviteLink}" style="display: inline-block; background: linear-gradient(135deg, #ff0000, #cc0000); color: #fff; text-decoration: none; padding: 15px 40px; border-radius: 8px; font-weight: bold; font-size: 16px;">Accept Invitation</a>
+                </div>
+                
+                <p style="color: #888; font-size: 12px; text-align: center;">
+                  This invitation expires in 7 days.<br>
+                  If the button doesn't work, copy this link: ${inviteLink}
+                </p>
+              </div>
+              
+              <p style="color: #666; font-size: 11px; text-align: center; margin-top: 30px;">
+                ChatLink NextGenAI - Secure Real-Time Communication<br>
+                chatlink-nextgenai.com
+              </p>
+            </div>
+          `,
+          text: `You're invited to join "${room.name}" on ChatLink NextGenAI!\n\n${inviter.displayName || inviter.username} has invited you to join their chat room.\n\n${message ? `Message: "${message}"\n\n` : ''}Click here to accept: ${inviteLink}\n\nThis invitation expires in 7 days.`
+        };
+
+        await sendgrid.client.send(emailContent);
+        emailSent = true;
+        console.log(`Room invite email sent to ${email} for room "${room.name}"`);
+      }
+    } catch (emailError) {
+      console.error('Failed to send invite email:', emailError);
+    }
+
     res.json({
       success: true,
-      message: "Invite created successfully. Email sending will be available soon.",
+      message: emailSent 
+        ? "Invitation sent successfully! They'll receive an email shortly."
+        : "Invite created. Email sending is not configured, but you can share this link manually.",
       inviteToken,
+      inviteLink: emailSent ? undefined : inviteLink,
     });
   } catch (error) {
     console.error("Room invite error:", error);

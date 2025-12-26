@@ -15,7 +15,7 @@ run = ["node", "server.js"]
 
 [agent]
 expertMode = true
-integrations = ["javascript_database:1.0.0"]
+integrations = ["javascript_database:1.0.0", "sendgrid:1.0.0"]
 
 [workflows]
 runButton = "Project"
