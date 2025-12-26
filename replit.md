@@ -1,75 +1,133 @@
 # Overview
 
-This is a real-time private chat application built with Node.js and Socket.IO. The application allows users to create and join password-protected chat rooms for secure group conversations. Users can authenticate with a username, join private rooms using room IDs and passwords, and engage in real-time messaging with typing indicators and user presence features.
+ChatLink NextGenAI is a premium real-time private chat application built with Node.js and Socket.IO, featuring a high-end glassmorphism UI design. The application allows users to create and join password-protected chat rooms for secure group conversations with enterprise-level features including 2FA, admin dashboard, message reactions, file sharing, and more.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Design preference: Premium, high-end aesthetic with glassmorphism, floating particles, neon glow effects, and smooth animations.
+Color scheme: Black, red (#ff0000), and white (NextGenAI branding)
 
 # System Architecture
 
 ## Backend Architecture
 - **Node.js Express Server**: RESTful API server handling HTTP requests and serving static files
-- **Socket.IO Integration**: Real-time bidirectional communication for instant messaging, user authentication, room management, and typing indicators
-- **In-Memory Data Storage**: Uses JavaScript Maps to store user sessions and room data, providing fast access but non-persistent storage
-- **Event-Driven Architecture**: Socket.IO events handle user lifecycle (authenticate, join/leave rooms, messaging, typing status)
+- **Socket.IO Integration**: Real-time bidirectional communication for instant messaging, user authentication, room management, typing indicators, reactions, and status updates
+- **PostgreSQL Database**: Full persistence with Drizzle ORM for users, rooms, messages, memberships, reactions, read receipts, blocked users, reports, and invites
+- **Event-Driven Architecture**: Socket.IO events handle user lifecycle (authenticate, join/leave rooms, messaging, typing status, reactions, pinning)
+- **Rate Limiting**: In-memory rate limiter for spam protection (10 messages/10s per room, 50/min overall, 5 auth attempts/min)
 
 ## Frontend Architecture
-- **Vanilla JavaScript SPA**: Single-page application with screen-based navigation (authentication, room selection, chat interface)
-- **Real-Time UI Updates**: Socket.IO client integration for instant message delivery, typing indicators, and user count updates
-- **Responsive Design**: CSS-based responsive layout optimized for various screen sizes
-- **State Management**: Client-side state tracking for current user, room, and typing status
+- **Vanilla JavaScript SPA**: Single-page application with screen-based navigation
+- **Premium UI Design**: Glassmorphism effects, floating particles, animated gradient orbs, neon glows, and smooth entrance animations
+- **Real-Time UI Updates**: Socket.IO client for instant message delivery, typing indicators, reactions, read receipts, and status updates
+- **Responsive Design**: Mobile-first with breakpoints at 360px, 480px, 768px, and 1024px
+- **State Management**: Client-side state tracking for user, room, typing, and UI state
 
 ## Security Model
+- **JWT Authentication**: Token-based authentication with 7-day expiry
+- **Two-Factor Authentication**: TOTP-based 2FA using speakeasy with QR code setup
+- **Password Hashing**: bcryptjs for secure password storage
 - **Room-Based Access Control**: Password-protected rooms with server-side validation
-- **CORS Configuration**: Permissive CORS settings allowing cross-origin requests
-- **Session Management**: Socket-based user sessions tied to connection lifecycle
+- **User Blocking**: Users can block others to filter messages
+- **Rate Limiting**: Protection against spam and brute force attacks
+- **Admin Controls**: Admin-only dashboard for user/room management
 
 ## Communication Patterns
-- **WebSocket Protocol**: Primary communication via Socket.IO for real-time features
-- **HTTP Fallback**: Express routes serve static assets and handle initial page loads
-- **Event-Based Messaging**: Structured event system for authentication, room operations, and chat functionality
+- **WebSocket Protocol**: Primary communication via Socket.IO for all real-time features
+- **HTTP REST API**: Express routes for authentication, profile, rooms, files, admin operations
+- **Event-Based Messaging**: Structured socket events for chat, reactions, pins, status, roles
+
+# Database Schema
+
+## Tables (shared/schema.js)
+- **users**: id, username, email, password, displayName, avatar, bio, status, isCreator, isAdmin, twoFactorSecret, twoFactorEnabled, createdAt
+- **rooms**: id, name, password, isPublic, description, ownerId, createdAt
+- **messages**: id, content, roomId, userId, timestamp, isPinned, pinnedAt, pinnedBy
+- **roomMemberships**: id, userId, roomId, role (owner/moderator/member), lastActive, joinedAt
+- **roomInvites**: id, roomId, inviterId, email, token, status, expiresAt, createdAt
+- **readReceipts**: id, messageId, userId, readAt
+- **reactions**: id, messageId, userId, emoji, createdAt
+- **blockedUsers**: id, blockerId, blockedId, createdAt
+- **reports**: id, reporterId, reportedId, reason, status, createdAt
+
+# Features
+
+## Core Chat Features
+- **Real-time Messaging**: Instant message delivery with Socket.IO
+- **Message Reactions**: 8 emoji reactions (👍❤️😂😮😢🎉🔥👏) with toggle and counts
+- **Read Receipts**: Double checkmarks showing when messages are seen
+- **Message Pinning**: Pin important messages to a collapsible section
+- **Message Search**: Full-text search with highlighted results
+- **File Sharing**: Upload images and files (10MB limit) with inline previews
+- **Typing Indicators**: Real-time typing status
+
+## User Features
+- **User Profiles**: Avatar (emoji or image URL), bio, status fields
+- **Online Status**: Real-time online/away/busy/offline indicators with glowing badges
+- **Two-Factor Authentication**: TOTP-based 2FA with QR code setup
+- **User Blocking**: Block users to filter their messages
+- **User Reporting**: Report users with reason tracking
+
+## Room Features
+- **Password Protection**: Optional password-protected private rooms
+- **User Roles**: Owner, Moderator, Member with permission hierarchy
+- **Role Management**: Owners can promote/demote members
+- **Kick Members**: Owners/moderators can kick members
+- **Email Invites**: Send room invitations via SendGrid
+
+## Admin Features
+- **Admin Dashboard**: /admin.html with user and room management
+- **Statistics**: Total users, active users, rooms, messages
+- **User Management**: View, search, delete users
+- **Room Management**: View, search, delete rooms
+
+## UI/UX Features
+- **Premium Design**: Glassmorphism, floating particles, neon glows
+- **Video Backgrounds**: Looping video with overlay effects
+- **Responsive Design**: Full mobile optimization with touch-friendly targets
+- **Smooth Animations**: Entrance animations, hover effects, transitions
+
+# Configured Integrations
+
+## Stripe Donations (Active)
+- **Donation tiers**: $5, $10, $25, $50, $100, $250 + custom amounts
+- **Endpoint**: POST `/api/create-donation` creates Stripe Checkout session
+- **Success page**: `/donate-success.html` with celebration effects
+- **API keys**: Stored in Replit Secrets
+
+## SendGrid Email (Active)
+- **Room Invites**: Sends branded HTML email invitations
+- **Integration**: Uses Replit Connector for API key management
+- **Endpoint**: POST `/api/rooms/invite`
 
 # External Dependencies
 
 ## Core Runtime Dependencies
-- **Express 5.1.0**: Web application framework for Node.js
-- **Socket.IO 4.8.1**: Real-time bidirectional event-based communication library
-- **CORS 2.8.5**: Cross-Origin Resource Sharing middleware for Express
-- **UUID 11.1.0**: RFC4122 compliant UUID generation for unique identifiers
+- Express 5.1.0, Socket.IO 4.8.1, CORS, UUID
+- bcryptjs, jsonwebtoken (auth)
+- speakeasy, qrcode (2FA)
+- @sendgrid/mail (emails)
+- stripe (donations)
+- multer (file uploads)
+- drizzle-orm, @neondatabase/serverless (database)
 
-## Development Dependencies
-- **@types/node 22.13.11**: TypeScript type definitions for Node.js APIs
+# File Structure
 
-## Browser Dependencies
-- **Socket.IO Client**: Loaded via CDN for real-time client-server communication
-
-## Database
-- **PostgreSQL with Drizzle ORM**: Full database persistence for users, rooms, messages, and memberships
-- **Schema defined in**: `shared/schema.js`
-
-## Features
-- **User Profiles**: Avatar (emoji or image URL), bio, status fields stored in users table
-- **Email Invites**: API endpoint ready at `/api/rooms/:roomId/invite` - invites stored in `room_invites` table
-- **Real-time messaging**: Socket.IO with database persistence
-- **Fully Responsive Design**: Mobile-first approach with breakpoints at 480px, 768px, and 1024px
-- **Touch-Friendly UI**: All interactive elements have 44-48px minimum touch targets on mobile
-- **Device Adaptation**: Coarse pointer detection for touch-friendly :active states
-- **Safe Area Support**: Proper padding for notched phones (iPhone X+ style devices)
-
-# Configured Integrations
-
-## Stripe Donations (Configured)
-- **Donation tiers**: $5, $10, $25, $50, $100, $250 + custom amounts
-- **Endpoint**: POST `/api/create-donation` creates Stripe Checkout session
-- **Success page**: `/donate-success.html` shows thank you message
-- **API keys**: Stored in Replit Secrets (STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY)
-
-# Pending Integrations
-
-## SendGrid Email (Not Configured)
-The email invite feature has the API endpoint ready but SendGrid is not configured. To enable email invites:
-1. Set up SendGrid integration through Replit's integrations panel, OR
-2. Add `SENDGRID_API_KEY` secret manually and update server.js to use it
-
-Currently, invites are stored in the database but emails are not sent. The endpoint returns success to allow future email sending once configured.
+```
+/
+├── server.js              # Main Express/Socket.IO server
+├── shared/
+│   └── schema.js          # Drizzle ORM database schema
+├── public/
+│   ├── index.html         # Landing page
+│   ├── login.html         # Login/Register page
+│   ├── chat.html          # Main chat interface
+│   ├── admin.html         # Admin dashboard
+│   ├── donate.html        # Stripe donation page
+│   ├── donate-success.html# Donation success page
+│   ├── video-chat.html    # WebRTC video chat
+│   └── uploads/           # User uploaded files
+│       └── files/         # Chat file attachments
+└── replit.md              # This file
+```
