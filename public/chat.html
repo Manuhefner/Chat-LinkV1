@@ -562,6 +562,506 @@
             animation: message-slide-in 0.3s ease;
         }
 
+        /* Read Receipt Indicator */
+        .read-receipt {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .read-receipt.read {
+            color: #4ade80;
+        }
+
+        .read-receipt-icon {
+            display: inline-flex;
+            gap: 1px;
+        }
+
+        .read-receipt-icon .checkmark {
+            font-size: 12px;
+        }
+
+        .read-receipt-icon .checkmark.single {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .read-receipt-icon .checkmark.double {
+            color: #4ade80;
+        }
+
+        .read-receipt-text {
+            font-size: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .message:hover .read-receipt-text {
+            opacity: 1;
+        }
+
+        /* Emoji Picker Styles */
+        .message-wrapper {
+            position: relative;
+        }
+
+        .emoji-picker-trigger {
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            z-index: 10;
+        }
+
+        .message.own .emoji-picker-trigger {
+            right: auto;
+            left: -40px;
+        }
+
+        .message:hover .emoji-picker-trigger {
+            opacity: 1;
+        }
+
+        .emoji-picker-trigger:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.5);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .emoji-picker-popup {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            opacity: 0;
+            visibility: hidden;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            gap: 6px;
+            z-index: 1000;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 0, 0.1);
+        }
+
+        .emoji-picker-popup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.5), transparent);
+        }
+
+        .emoji-picker-popup::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: rgba(17, 17, 17, 0.95);
+        }
+
+        .emoji-picker-popup.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .emoji-option {
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            background: transparent;
+            border: none;
+        }
+
+        .emoji-option:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: scale(1.2);
+        }
+
+        /* Reaction Display Styles */
+        .reactions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .reaction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .reaction-badge:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: rgba(255, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .reaction-badge.user-reacted {
+            background: rgba(255, 0, 0, 0.25);
+            border-color: rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .reaction-emoji {
+            font-size: 16px;
+        }
+
+        .reaction-count {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+        }
+
+        @keyframes reaction-pop {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.3);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .reaction-badge.animate {
+            animation: reaction-pop 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* File Upload Styles */
+        .file-upload-btn {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .file-upload-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .file-upload-btn:active {
+            transform: scale(0.95);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* File Preview Container */
+        .file-preview-container {
+            display: none;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
+            animation: slide-up 0.3s ease;
+        }
+
+        .file-preview-container.show {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-preview-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .file-preview-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(139, 0, 0, 0.4));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .file-preview-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-preview-name {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-preview-size {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .file-preview-cancel {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            border-radius: 50%;
+            color: #ff6666;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .file-preview-cancel:hover {
+            background: rgba(255, 0, 0, 0.4);
+            transform: scale(1.1);
+        }
+
+        /* Upload Progress */
+        .upload-progress-container {
+            display: none;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .upload-progress-container.show {
+            display: block;
+        }
+
+        .upload-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .upload-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff6666);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .upload-progress-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Message File Attachment Styles */
+        .message-file-attachment {
+            margin-top: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .message-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .message-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .message-file-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            max-width: 280px;
+        }
+
+        .message-file-link:hover {
+            background: rgba(255, 0, 0, 0.15);
+            border-color: rgba(255, 0, 0, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.2);
+        }
+
+        .file-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .file-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 2px;
+        }
+
+        .file-download-icon {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.5);
+            transition: color 0.2s ease;
+        }
+
+        .message-file-link:hover .file-download-icon {
+            color: #ff6666;
+        }
+
+        /* Image Lightbox */
+        .image-lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+
+        .image-lightbox.show {
+            display: flex;
+            animation: fade-in 0.3s ease;
+        }
+
+        .image-lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 0, 0, 0.3);
+            transform: scale(1.1);
+        }
+
         /* Glassmorphism Input Area */
         .input-area {
             padding: 20px;
@@ -638,6 +1138,17 @@
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
+        }
+
+        .send-btn.rate-limited {
+            background: linear-gradient(135deg, #666, #444);
+            box-shadow: 0 4px 20px rgba(100, 100, 100, 0.4);
+            animation: rate-limit-pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes rate-limit-pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.8; }
         }
 
         /* Glassmorphism Sidebar */
@@ -820,6 +1331,157 @@
         .user-status.away { background: #ffaa00; box-shadow: 0 0 6px #ffaa00; }
         .user-status.busy { background: #ff0000; box-shadow: 0 0 6px #ff0000; }
         .user-status.offline { background: #666; }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 6px;
+            flex-shrink: 0;
+        }
+
+        .role-badge.owner {
+            background: linear-gradient(135deg, #ffd700, #ffb800);
+            color: #1a1a1a;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+        }
+
+        .role-badge.moderator {
+            background: linear-gradient(135deg, #4a90d9, #2d6eb5);
+            color: white;
+            box-shadow: 0 0 8px rgba(74, 144, 217, 0.5);
+        }
+
+        .user-name-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 4px 0;
+        }
+
+        .context-menu-item.danger {
+            color: #ff6666;
+        }
+
+        .context-menu-item.danger:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+
+        .context-submenu {
+            position: relative;
+        }
+
+        .context-submenu-content {
+            display: none;
+            position: absolute;
+            left: 100%;
+            top: 0;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            min-width: 140px;
+            overflow: hidden;
+        }
+
+        .context-submenu:hover .context-submenu-content {
+            display: block;
+        }
+
+        .context-submenu-arrow {
+            margin-left: auto;
+            opacity: 0.6;
+        }
+
+        .user-context-menu {
+            position: fixed;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            min-width: 160px;
+            overflow: hidden;
+        }
+
+        .context-menu-item {
+            padding: 12px 16px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        .context-menu-item span {
+            font-size: 16px;
+        }
+
+        .blocked-user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .blocked-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .blocked-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #333, #555);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .blocked-user-name {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        .unblock-btn {
+            padding: 6px 12px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            color: #ff6666;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .unblock-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
 
         .user-info {
             flex: 1;
@@ -1578,6 +2240,251 @@
             border-radius: 50%;
         }
 
+        /* Search Modal Styles */
+        .search-modal {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-left: 1px solid var(--glass-border);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-modal.show {
+            right: 0;
+        }
+
+        .search-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-modal-title {
+            flex: 1;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff, #ff6666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .search-modal-close:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .search-input-container {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input-icon {
+            position: absolute;
+            left: 15px;
+            font-size: 16px;
+            opacity: 0.6;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-results-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .search-results-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .search-results-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .search-results-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 0, 0, 0.5);
+            border-radius: 3px;
+        }
+
+        .search-status {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        .search-status-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .search-result-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-result-item:hover {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: rgba(255, 0, 0, 0.3);
+            transform: translateX(-5px);
+            box-shadow: 5px 0 20px rgba(255, 0, 0, 0.2);
+        }
+
+        .search-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .search-result-username {
+            font-weight: 600;
+            color: #ff6666;
+            font-size: 13px;
+        }
+
+        .search-result-time {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-result-content {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .search-result-content .highlight {
+            background: rgba(255, 0, 0, 0.4);
+            color: white;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .search-results-count {
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .search-loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 0, 0, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .search-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .message-highlighted {
+            animation: highlight-pulse 2s ease-out;
+        }
+
+        @keyframes highlight-pulse {
+            0%, 100% { background: transparent; }
+            25%, 75% { background: rgba(255, 0, 0, 0.3); }
+        }
+
+        @media (max-width: 480px) {
+            .search-modal {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
         /* Responsive Styles */
         @media (max-width: 1024px) {
             .header { padding: 12px 15px; }
@@ -1626,9 +2533,16 @@
             .message-username { font-size: 12px; }
             .message-time { font-size: 10px; }
             .message-bubble { padding: 10px 14px; font-size: 14px; border-radius: 14px; }
-            .input-area { flex-direction: column; padding: 10px; }
-            .message-input { padding: 14px 16px; font-size: 16px; min-height: 44px; }
-            .send-btn { padding: 14px 24px; width: 100%; min-height: 44px; }
+            .input-area { flex-direction: row; flex-wrap: wrap; padding: 10px; }
+            .file-upload-btn { width: 44px; height: 44px; min-width: 44px; font-size: 18px; }
+            .message-input { flex: 1; padding: 14px 16px; font-size: 16px; min-height: 44px; min-width: 0; }
+            .send-btn { padding: 14px 18px; min-height: 44px; }
+            .file-preview-container { padding: 10px 15px; }
+            .file-preview-image { width: 50px; height: 50px; }
+            .file-preview-icon { width: 50px; height: 50px; font-size: 24px; }
+            .file-preview-name { font-size: 13px; }
+            .message-image { max-width: 200px; max-height: 200px; }
+            .message-file-link { max-width: 220px; padding: 10px 12px; }
             .users-sidebar h3 { font-size: 16px; }
             .user-item { padding: 12px; min-height: 44px; }
             .user-name { font-size: 13px; }
@@ -1655,6 +2569,223 @@
         @supports (padding-bottom: env(safe-area-inset-bottom)) {
             .input-area { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
         }
+
+        /* Pinned Messages Section */
+        .pinned-messages-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--glass-border);
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .pinned-messages-section.collapsed .pinned-messages-content {
+            display: none;
+        }
+
+        .pinned-messages-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            cursor: pointer;
+            background: rgba(255, 215, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            transition: background 0.3s ease;
+        }
+
+        .pinned-messages-header:hover {
+            background: rgba(255, 215, 0, 0.15);
+        }
+
+        .pinned-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pinned-icon {
+            font-size: 18px;
+        }
+
+        .pinned-title {
+            color: #ffd700;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .pinned-count {
+            background: rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .pinned-toggle {
+            color: rgba(255, 255, 255, 0.6);
+            transition: transform 0.3s ease;
+        }
+
+        .pinned-messages-section.collapsed .pinned-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .pinned-messages-content {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 8px 12px;
+        }
+
+        .pinned-messages-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .pinned-messages-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.4);
+            border-radius: 2px;
+        }
+
+        .pinned-message-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pinned-message-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .pinned-message-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .pinned-message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .pinned-message-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pinned-message-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .pinned-message-username {
+            font-weight: 600;
+            color: #ffd700;
+            font-size: 13px;
+        }
+
+        .pinned-message-time {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .pinned-message-text {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pinned-message-unpin {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6666;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .pinned-message-unpin:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+
+        /* Pin indicator on regular messages */
+        .message-pin-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #ffd700;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .message-pin-indicator .pin-icon {
+            font-size: 12px;
+        }
+
+        /* Message action button for pinning */
+        .message-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: none;
+            gap: 4px;
+            z-index: 10;
+        }
+
+        .message-wrapper:hover .message-actions {
+            display: flex;
+        }
+
+        .message-action-btn {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .message-action-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+            border-color: rgba(255, 215, 0, 0.4);
+        }
+
+        .message-action-btn.pinned {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+        }
+
+        .message-wrapper {
+            position: relative;
+        }
     </style>
 </head>
 <body>
@@ -1669,6 +2800,28 @@
     <!-- Scanline Overlay -->
     <div class="scanlines"></div>
 
+    <!-- Search Overlay and Modal -->
+    <div class="search-overlay" id="searchOverlay"></div>
+    <div class="search-modal" id="searchModal">
+        <div class="search-modal-header">
+            <h3 class="search-modal-title">🔍 Search Messages</h3>
+            <button class="search-modal-close" id="closeSearchModal" data-testid="button-close-search">&times;</button>
+        </div>
+        <div class="search-input-container">
+            <div class="search-input-wrapper">
+                <span class="search-input-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search messages..." data-testid="input-search">
+            </div>
+        </div>
+        <div class="search-results-count" id="searchResultsCount" style="display: none;"></div>
+        <div class="search-results-container" id="searchResults">
+            <div class="search-status">
+                <div class="search-status-icon">🔍</div>
+                <div>Enter a search term to find messages</div>
+            </div>
+        </div>
+    </div>
+
     <div class="header">
         <button class="hamburger-menu" id="sidebarToggle">☰</button>
         <div class="header-left">
@@ -1682,6 +2835,7 @@
             </div>
         </div>
         <div class="header-right">
+            <button class="header-btn" id="searchBtn" data-testid="button-search">🔍 Search</button>
             <button class="header-btn" id="shareBtn" style="display: none;">🔗 Share</button>
             <button class="header-btn" id="profileBtn">👤 Profile</button>
             <button class="header-btn" id="settingsBtn">⚙️ Settings</button>
@@ -1701,6 +2855,18 @@
 
     <div class="main-container">
         <div class="chat-area">
+            <!-- Pinned Messages Section -->
+            <div class="pinned-messages-section" id="pinnedMessagesSection" style="display: none;">
+                <div class="pinned-messages-header" id="pinnedMessagesHeader" data-testid="pinned-messages-header">
+                    <div class="pinned-header-left">
+                        <span class="pinned-icon">📌</span>
+                        <span class="pinned-title">Pinned Messages</span>
+                        <span class="pinned-count" id="pinnedCount">0</span>
+                    </div>
+                    <span class="pinned-toggle">▼</span>
+                </div>
+                <div class="pinned-messages-content" id="pinnedMessagesContent"></div>
+            </div>
             <div class="messages-container" id="messagesContainer"></div>
             <div class="typing-indicator" id="typingIndicator">
                 <div class="typing-dots">
@@ -1710,7 +2876,22 @@
                 </div>
                 <span id="typingText"></span>
             </div>
+            <div class="file-preview-container" id="filePreviewContainer">
+                <div class="file-preview" id="filePreview"></div>
+                <button class="file-preview-cancel" id="cancelFileUpload">&times;</button>
+            </div>
+            <div class="upload-progress-container" id="uploadProgressContainer">
+                <div class="upload-progress-bar">
+                    <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                </div>
+                <div class="upload-progress-text">
+                    <span id="uploadProgressText">Uploading...</span>
+                    <span id="uploadProgressPercent">0%</span>
+                </div>
+            </div>
             <div class="input-area">
+                <input type="file" class="file-input" id="fileInput" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar">
+                <button class="file-upload-btn" id="fileUploadBtn" title="Attach file">📎</button>
                 <input type="text" class="message-input" id="messageInput" placeholder="Type your message...">
                 <button class="send-btn" id="sendBtn">Send ➤</button>
             </div>
@@ -1802,9 +2983,81 @@
                 <input type="text" id="displayNameInput" class="setting-input" placeholder="Your display name">
                 <div class="setting-description">How others see your name in chat</div>
             </div>
+            <div class="setting-group" id="twoFactorSection" style="border-top: 1px solid rgba(255,0,0,0.2); padding-top: 20px; margin-top: 10px;">
+                <div class="setting-label">
+                    <label>🔐 Two-Factor Authentication</label>
+                </div>
+                <div class="setting-description" id="twoFactorStatus">Loading 2FA status...</div>
+                <div id="twoFactorSetup" style="display: none; margin-top: 15px;">
+                    <button class="settings-btn-save" id="setup2FABtn" style="background: linear-gradient(135deg, #ff6600, #cc5500); margin-bottom: 15px;">🔐 Enable 2FA</button>
+                </div>
+                <div id="twoFactorEnabled" style="display: none; margin-top: 15px;">
+                    <div style="color: #4ade80; margin-bottom: 10px;">✅ 2FA is currently enabled</div>
+                    <button class="settings-btn-close" id="disable2FABtn" style="background: rgba(255,0,0,0.2); border: 1px solid rgba(255,0,0,0.4);">🔓 Disable 2FA</button>
+                </div>
+            </div>
+            <div class="setting-group" id="blockedUsersSection" style="border-top: 1px solid rgba(255,0,0,0.2); padding-top: 20px; margin-top: 10px;">
+                <div class="setting-label">
+                    <label>🚫 Blocked Users</label>
+                </div>
+                <div class="setting-description">Manage users you've blocked</div>
+                <div id="blockedUsersList" style="margin-top: 15px; max-height: 200px; overflow-y: auto;"></div>
+                <div id="noBlockedUsers" style="color: rgba(255,255,255,0.5); font-style: italic; margin-top: 10px;">No blocked users</div>
+            </div>
             <div class="settings-buttons">
                 <button class="settings-btn-save" id="saveSettingsBtn">💾 Save Settings</button>
                 <button class="settings-btn-close" id="closeSettingsBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2FA Setup Modal -->
+    <div class="modal" id="twoFactorModal">
+        <div class="settings-content" style="max-width: 400px;">
+            <div class="settings-header">
+                <h3>🔐 Setup Two-Factor Authentication</h3>
+                <button class="close-modal" id="close2FAModal">&times;</button>
+            </div>
+            <div id="twoFactorSetupView">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="color: rgba(255,255,255,0.7); margin-bottom: 15px;">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
+                    <div id="qrCodeContainer" style="background: white; padding: 15px; border-radius: 12px; display: inline-block; margin-bottom: 15px;">
+                        <img id="qrCodeImage" src="" alt="QR Code" style="width: 200px; height: 200px;">
+                    </div>
+                    <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                        <small style="color: rgba(255,255,255,0.5); display: block; margin-bottom: 5px;">Manual entry code:</small>
+                        <code id="secretCode" style="color: #ff6666; word-break: break-all; font-size: 12px;"></code>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label style="color: white;">Enter the 6-digit code from your app:</label>
+                    <input type="text" id="verify2FACode" class="setting-input" placeholder="000000" maxlength="6" pattern="[0-9]*" inputmode="numeric" style="text-align: center; letter-spacing: 8px; font-size: 20px; font-weight: bold; margin-top: 10px;">
+                </div>
+                <div id="twoFactorError" style="color: #f87171; margin: 10px 0; display: none;"></div>
+                <div class="settings-buttons">
+                    <button class="settings-btn-save" id="verify2FABtn">✅ Verify & Enable</button>
+                    <button class="settings-btn-close" id="cancel2FABtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2FA Disable Modal -->
+    <div class="modal" id="disable2FAModal">
+        <div class="settings-content" style="max-width: 380px;">
+            <div class="settings-header">
+                <h3>🔓 Disable Two-Factor Authentication</h3>
+                <button class="close-modal" id="closeDisable2FAModal">&times;</button>
+            </div>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Enter your password to confirm disabling 2FA. This will make your account less secure.</p>
+            <div class="setting-group">
+                <label style="color: white;">Password:</label>
+                <input type="password" id="disable2FAPassword" class="setting-input" placeholder="Enter your password" style="margin-top: 10px;">
+            </div>
+            <div id="disable2FAError" style="color: #f87171; margin: 10px 0; display: none;"></div>
+            <div class="settings-buttons">
+                <button class="settings-btn-close" id="confirmDisable2FABtn" style="background: rgba(255,0,0,0.3); border: 1px solid #ff0000;">🔓 Disable 2FA</button>
+                <button class="settings-btn-save" id="cancelDisable2FABtn">Keep 2FA Enabled</button>
             </div>
         </div>
     </div>
@@ -1885,6 +3138,58 @@
         </div>
     </div>
 
+    <!-- Report User Modal -->
+    <div class="modal" id="reportModal">
+        <div class="profile-content">
+            <div class="profile-header">
+                <h3>🚨 Report User</h3>
+                <button class="close-modal" id="closeReportModal">&times;</button>
+            </div>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Report <strong id="reportUsername" style="color: #ff6666;"></strong> for violating community guidelines.</p>
+            <div class="profile-form-group">
+                <label>Reason for Report</label>
+                <textarea class="profile-input profile-textarea" id="reportReason" placeholder="Please describe why you're reporting this user..." style="min-height: 100px;"></textarea>
+            </div>
+            <div id="reportError" style="color: #f87171; margin: 10px 0; display: none;"></div>
+            <div class="profile-buttons">
+                <button class="profile-btn-save" id="submitReportBtn" style="background: linear-gradient(135deg, #ff4444, #cc0000);">🚨 Submit Report</button>
+                <button class="profile-btn-close" id="cancelReportBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Context Menu -->
+    <div id="userContextMenu" class="user-context-menu" style="display: none;">
+        <div class="context-menu-item" id="contextBlockUser" data-testid="context-block-user">
+            <span>🚫</span> Block User
+        </div>
+        <div class="context-menu-item" id="contextReportUser" data-testid="context-report-user">
+            <span>🚨</span> Report User
+        </div>
+        <div id="roleManagementSection" style="display: none;">
+            <div class="context-menu-divider"></div>
+            <div class="context-submenu">
+                <div class="context-menu-item" id="contextChangeRole" data-testid="context-change-role">
+                    <span>👑</span> Change Role <span class="context-submenu-arrow">▶</span>
+                </div>
+                <div class="context-submenu-content">
+                    <div class="context-menu-item" id="contextSetOwner" data-testid="context-set-owner">
+                        <span>👑</span> Owner
+                    </div>
+                    <div class="context-menu-item" id="contextSetModerator" data-testid="context-set-moderator">
+                        <span>🛡️</span> Moderator
+                    </div>
+                    <div class="context-menu-item" id="contextSetMember" data-testid="context-set-member">
+                        <span>👤</span> Member
+                    </div>
+                </div>
+            </div>
+            <div class="context-menu-item danger" id="contextKickUser" data-testid="context-kick-user">
+                <span>🚪</span> Kick from Room
+            </div>
+        </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script>
         // Generate floating particles
@@ -1922,6 +3227,9 @@
             window.location.href = '/login.html';
         }
 
+        let currentUserRole = 'member';
+        let roomUsers = [];
+
         async function checkRoomAdmin() {
             try {
                 const response = await fetch(`/api/rooms/${currentRoom.id}/info`, {
@@ -1929,6 +3237,7 @@
                 });
                 if (response.ok) {
                     const roomInfo = await response.json();
+                    currentUserRole = roomInfo.userRole || 'member';
                     if (roomInfo.ownerId === currentUser.id) {
                         document.getElementById('shareBtn').style.display = 'inline-block';
                     }
@@ -1956,10 +3265,55 @@
         roomNameEl.textContent = currentRoom.name || 'Chat Room';
         roomDescEl.textContent = currentRoom.description || '';
 
-        socket.emit('join', {
-            roomId: currentRoom.id,
-            user: { id: currentUser.id, username: currentUser.username, displayName: currentUser.displayName }
+        socket.emit('authenticate', { token: authToken });
+
+        socket.on('authenticated', (data) => {
+            socket.emit('join_room', { roomId: currentRoom.id });
         });
+
+        socket.on('auth_error', (error) => {
+            showToast(error.message || 'Authentication failed', 3000);
+            setTimeout(() => { window.location.href = '/login.html'; }, 2000);
+        });
+
+        socket.on('room_joined', (data) => {
+            updateUsersList(data.users || []);
+            document.getElementById('userCountText').textContent = `${data.userCount || 0} online`;
+            loadMessages();
+        });
+
+        async function loadMessages() {
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/messages`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    const messages = await response.json();
+                    messagesContainer.innerHTML = '';
+                    const unreadMessageIds = [];
+                    messages.forEach(msg => {
+                        addMessage({
+                            id: msg.id,
+                            username: msg.username,
+                            displayName: msg.displayName,
+                            avatar: msg.avatar,
+                            message: msg.content,
+                            status: 'online',
+                            readReceipts: msg.readReceipts || [],
+                            reactions: msg.reactions || {}
+                        }, false);
+                        if (msg.username !== currentUser.username && msg.readReceipts && !msg.readReceipts.some(r => r.username === currentUser.username)) {
+                            unreadMessageIds.push(msg.id);
+                        }
+                    });
+                    if (unreadMessageIds.length > 0) {
+                        markMessagesAsRead(unreadMessageIds);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load messages:', error);
+            }
+        }
 
         function showToast(message, duration = 3000) {
             const toast = document.getElementById('toast');
@@ -1990,14 +3344,58 @@
             return { innerContent, statusClass: status };
         }
 
+        const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🎉', '🔥', '👏'];
+
+        function createReactionsHtml(reactions, messageId) {
+            if (!reactions || Object.keys(reactions).length === 0) return '';
+            
+            let html = '<div class="reactions-container" data-message-id="' + messageId + '">';
+            for (const [emoji, data] of Object.entries(reactions)) {
+                const userReacted = data.users.some(u => u.username === currentUser.username);
+                html += `
+                    <div class="reaction-badge${userReacted ? ' user-reacted' : ''}" data-emoji="${emoji}" data-message-id="${messageId}">
+                        <span class="reaction-emoji">${emoji}</span>
+                        <span class="reaction-count">${data.count}</span>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            return html;
+        }
+
         function addMessage(data, animate = true) {
             const isOwn = data.username === currentUser.username;
             const messageDiv = document.createElement('div');
             messageDiv.className = `message${isOwn ? ' own' : ''}`;
+            if (data.id) messageDiv.dataset.messageId = data.id;
             if (!animate) messageDiv.style.animation = 'none';
 
             const { innerContent, statusClass } = createAvatarContent(data.username, data.avatar, data.status || 'online');
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const hasReceipts = data.readReceipts && data.readReceipts.length > 0;
+            const readReceiptHtml = isOwn ? `
+                <div class="read-receipt${hasReceipts ? ' read' : ''}" data-message-id="${data.id || ''}">
+                    <span class="read-receipt-icon">
+                        <span class="checkmark ${hasReceipts ? 'double' : 'single'}">✓</span>
+                        ${hasReceipts ? '<span class="checkmark double">✓</span>' : ''}
+                    </span>
+                    <span class="read-receipt-text">${hasReceipts ? 'Seen' : 'Sent'}</span>
+                </div>
+            ` : '';
+
+            const reactionsHtml = createReactionsHtml(data.reactions, data.id);
+            const emojiPickerHtml = data.id ? `
+                <div class="emoji-picker-trigger" data-message-id="${data.id}">😊</div>
+                <div class="emoji-picker-popup" data-message-id="${data.id}">
+                    ${REACTION_EMOJIS.map(e => `<span class="emoji-option" data-emoji="${e}">${e}</span>`).join('')}
+                </div>
+            ` : '';
+
+            // Parse message content and file attachments
+            const { textContent, fileAttachment } = parseMessageContent(data.message);
+            const textHtml = textContent ? `<div class="message-bubble">${escapeHtml(textContent)}</div>` : '';
+            const fileHtml = fileAttachment ? renderFileAttachment(fileAttachment) : '';
 
             messageDiv.innerHTML = `
                 <div class="message-avatar">
@@ -2009,11 +3407,103 @@
                         <span class="message-username">${escapeHtml(data.displayName || data.username)}</span>
                         <span class="message-time">${time}</span>
                     </div>
-                    <div class="message-bubble">${escapeHtml(data.message)}</div>
+                    <div class="message-wrapper">
+                        ${textHtml}
+                        ${fileHtml}
+                        ${emojiPickerHtml}
+                    </div>
+                    ${reactionsHtml}
+                    ${readReceiptHtml}
                 </div>
             `;
             messagesContainer.appendChild(messageDiv);
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            if (!isOwn && data.id) {
+                markMessagesAsRead([data.id]);
+            }
+        }
+
+        function parseMessageContent(content) {
+            if (!content) return { textContent: '', fileAttachment: null };
+            
+            const fileMatch = content.match(/\[FILE\](.*?)\[\/FILE\]/);
+            if (fileMatch) {
+                try {
+                    const fileData = JSON.parse(fileMatch[1]);
+                    const textContent = content.replace(/\[FILE\].*?\[\/FILE\]/g, '').trim();
+                    return { textContent, fileAttachment: fileData };
+                } catch (e) {
+                    console.error('Failed to parse file data:', e);
+                    return { textContent: content, fileAttachment: null };
+                }
+            }
+            return { textContent: content, fileAttachment: null };
+        }
+
+        function renderFileAttachment(fileData) {
+            const { fileUrl, fileType, fileName } = fileData;
+            
+            if (fileType === 'image') {
+                return `
+                    <div class="message-file-attachment">
+                        <img src="${escapeHtml(fileUrl)}" class="message-image" alt="${escapeHtml(fileName)}" loading="lazy">
+                    </div>
+                `;
+            } else {
+                const icon = getFileIconForDisplay(fileName);
+                return `
+                    <div class="message-file-attachment">
+                        <a href="${escapeHtml(fileUrl)}" class="message-file-link" download="${escapeHtml(fileName)}" target="_blank">
+                            <span class="file-icon">${icon}</span>
+                            <div class="file-details">
+                                <div class="file-name">${escapeHtml(fileName)}</div>
+                                <div class="file-meta">Click to download</div>
+                            </div>
+                            <span class="file-download-icon">⬇️</span>
+                        </a>
+                    </div>
+                `;
+            }
+        }
+
+        function getFileIconForDisplay(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const iconMap = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'xls': '📊',
+                'xlsx': '📊',
+                'ppt': '📽️',
+                'pptx': '📽️',
+                'txt': '📃',
+                'csv': '📊',
+                'zip': '🗜️',
+                'rar': '🗜️'
+            };
+            return iconMap[ext] || '📁';
+        }
+
+        function markMessagesAsRead(messageIds) {
+            if (messageIds.length > 0) {
+                socket.emit('mark_read', { messageIds });
+            }
+        }
+
+        function updateReadReceipt(messageId) {
+            const receiptEl = document.querySelector(`.read-receipt[data-message-id="${messageId}"]`);
+            if (receiptEl) {
+                receiptEl.classList.add('read');
+                const iconEl = receiptEl.querySelector('.read-receipt-icon');
+                const textEl = receiptEl.querySelector('.read-receipt-text');
+                if (iconEl) {
+                    iconEl.innerHTML = '<span class="checkmark double">✓</span><span class="checkmark double">✓</span>';
+                }
+                if (textEl) {
+                    textEl.textContent = 'Seen';
+                }
+            }
         }
 
         function addSystemMessage(text) {
@@ -2024,7 +3514,17 @@
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
 
+        function getRoleBadge(role) {
+            if (role === 'owner') {
+                return '<span class="role-badge owner" title="Room Owner">👑</span>';
+            } else if (role === 'moderator') {
+                return '<span class="role-badge moderator" title="Moderator">🛡️</span>';
+            }
+            return '';
+        }
+
         function updateUsersList(users) {
+            roomUsers = users;
             usersList.innerHTML = '';
             const count = users.length;
             document.getElementById('userCountText').textContent = `${count} online`;
@@ -2034,13 +3534,19 @@
                 const userDiv = document.createElement('div');
                 userDiv.className = 'user-item';
                 userDiv.dataset.username = user.username.toLowerCase();
+                userDiv.dataset.userId = user.userId;
+                userDiv.dataset.role = user.role || 'member';
+                const roleBadge = getRoleBadge(user.role);
                 userDiv.innerHTML = `
                     <div class="user-avatar">
                         <div class="user-avatar-inner">${innerContent}</div>
                         <span class="user-status ${statusClass}"></span>
                     </div>
                     <div class="user-info">
-                        <div class="user-name">${escapeHtml(user.displayName || user.username)}</div>
+                        <div class="user-name-wrapper">
+                            <span class="user-name">${escapeHtml(user.displayName || user.username)}</span>
+                            ${roleBadge}
+                        </div>
                         <div class="user-status-text">${statusClass}</div>
                     </div>
                 `;
@@ -2074,17 +3580,12 @@
             const message = messageInput.value.trim();
             if (!message) return;
 
-            socket.emit('message', {
-                roomId: currentRoom.id,
-                message,
-                username: currentUser.username,
-                displayName: currentUser.displayName
-            });
+            socket.emit('send_message', { message });
             messageInput.value = '';
             
             if (isTyping) {
                 isTyping = false;
-                socket.emit('stopTyping', { roomId: currentRoom.id, username: currentUser.username });
+                socket.emit('user_stopped_typing', {});
             }
         }
 
@@ -2096,22 +3597,188 @@
         messageInput.addEventListener('input', () => {
             if (!isTyping) {
                 isTyping = true;
-                socket.emit('typing', { roomId: currentRoom.id, username: currentUser.username });
+                socket.emit('user_typing', {});
             }
             clearTimeout(typingTimeout);
             typingTimeout = setTimeout(() => {
                 isTyping = false;
-                socket.emit('stopTyping', { roomId: currentRoom.id, username: currentUser.username });
+                socket.emit('user_stopped_typing', {});
             }, 2000);
         });
 
-        socket.on('message', addMessage);
-        socket.on('userJoined', (data) => { addSystemMessage(`${data.username} joined the room`); });
-        socket.on('userLeft', (data) => { addSystemMessage(`${data.username} left the room`); });
-        socket.on('roomUsers', updateUsersList);
-        socket.on('typing', (data) => { if (data.username !== currentUser.username) { typingUsers.add(data.username); updateTypingIndicator(); } });
-        socket.on('stopTyping', (data) => { typingUsers.delete(data.username); updateTypingIndicator(); });
-        socket.on('messageHistory', (messages) => { messages.forEach(msg => addMessage(msg, false)); });
+        socket.on('new_message', (data) => {
+            addMessage({
+                id: data.id,
+                username: data.username,
+                displayName: data.displayName,
+                avatar: data.avatar,
+                message: data.content,
+                status: 'online',
+                readReceipts: []
+            });
+        });
+
+        socket.on('message_read', (data) => {
+            updateReadReceipt(data.messageId);
+        });
+        socket.on('user_joined', (data) => { 
+            addSystemMessage(`${data.displayName || data.username} joined the room`);
+            document.getElementById('userCountText').textContent = `${data.userCount || 0} online`;
+        });
+        socket.on('user_left', (data) => { 
+            addSystemMessage(`${data.displayName || data.username} left the room`);
+        });
+        socket.on('user_typing', (data) => { 
+            if (data.username !== currentUser.username) { 
+                typingUsers.add(data.displayName || data.username); 
+                updateTypingIndicator(); 
+            } 
+        });
+        socket.on('user_stopped_typing', (data) => { 
+            typingUsers.delete(data.displayName || data.username); 
+            updateTypingIndicator(); 
+        });
+
+        socket.on('user_status_changed', (data) => {
+            const userItems = document.querySelectorAll('.user-item');
+            userItems.forEach(item => {
+                if (item.dataset.username === data.username.toLowerCase()) {
+                    const statusEl = item.querySelector('.user-status');
+                    const statusTextEl = item.querySelector('.user-status-text');
+                    if (statusEl) {
+                        statusEl.className = 'user-status ' + data.status;
+                    }
+                    if (statusTextEl) {
+                        statusTextEl.textContent = data.status;
+                    }
+                }
+            });
+        });
+
+        socket.on('status_updated', (data) => {
+            currentProfile.status = data.status;
+        });
+
+        // Rate limiting handler
+        let rateLimitCountdownInterval = null;
+        let isRateLimited = false;
+
+        socket.on('rate_limited', (data) => {
+            isRateLimited = true;
+            const sendBtn = document.getElementById('sendBtn');
+            const originalText = sendBtn.textContent;
+            
+            // Clear any existing countdown
+            if (rateLimitCountdownInterval) {
+                clearInterval(rateLimitCountdownInterval);
+            }
+            
+            // Disable the send button
+            sendBtn.disabled = true;
+            sendBtn.classList.add('rate-limited');
+            
+            // Show toast with rate limit message
+            showToast(`⚠️ ${data.message}`, 4000);
+            
+            // Start countdown
+            let remainingSeconds = data.retryAfter;
+            
+            function updateCountdown() {
+                if (remainingSeconds > 0) {
+                    sendBtn.textContent = `Wait ${remainingSeconds}s`;
+                    remainingSeconds--;
+                } else {
+                    // Re-enable button
+                    clearInterval(rateLimitCountdownInterval);
+                    rateLimitCountdownInterval = null;
+                    sendBtn.disabled = false;
+                    sendBtn.classList.remove('rate-limited');
+                    sendBtn.textContent = originalText;
+                    isRateLimited = false;
+                    showToast('✅ You can send messages again', 2000);
+                }
+            }
+            
+            updateCountdown();
+            rateLimitCountdownInterval = setInterval(updateCountdown, 1000);
+        });
+
+        socket.on('reaction_updated', (data) => {
+            const { messageId, reactions } = data;
+            const messageDiv = document.querySelector(`.message[data-message-id="${messageId}"]`);
+            if (!messageDiv) return;
+
+            const messageContent = messageDiv.querySelector('.message-content');
+            let reactionsContainer = messageContent.querySelector('.reactions-container');
+            
+            if (Object.keys(reactions).length === 0) {
+                if (reactionsContainer) reactionsContainer.remove();
+                return;
+            }
+
+            const newReactionsHtml = createReactionsHtml(reactions, messageId);
+            if (reactionsContainer) {
+                reactionsContainer.outerHTML = newReactionsHtml;
+            } else {
+                const readReceipt = messageContent.querySelector('.read-receipt');
+                const wrapper = messageContent.querySelector('.message-wrapper');
+                if (wrapper) {
+                    wrapper.insertAdjacentHTML('afterend', newReactionsHtml);
+                }
+            }
+
+            const newReactionsContainer = messageContent.querySelector('.reactions-container');
+            if (newReactionsContainer) {
+                newReactionsContainer.querySelectorAll('.reaction-badge').forEach(badge => {
+                    badge.classList.add('animate');
+                    setTimeout(() => badge.classList.remove('animate'), 300);
+                });
+            }
+        });
+
+        messagesContainer.addEventListener('click', (e) => {
+            const emojiTrigger = e.target.closest('.emoji-picker-trigger');
+            if (emojiTrigger) {
+                const messageId = emojiTrigger.dataset.messageId;
+                const popup = document.querySelector(`.emoji-picker-popup[data-message-id="${messageId}"]`);
+                
+                document.querySelectorAll('.emoji-picker-popup.show').forEach(p => {
+                    if (p !== popup) p.classList.remove('show');
+                });
+                
+                if (popup) popup.classList.toggle('show');
+                e.stopPropagation();
+                return;
+            }
+
+            const emojiOption = e.target.closest('.emoji-option');
+            if (emojiOption) {
+                const popup = emojiOption.closest('.emoji-picker-popup');
+                const messageId = popup.dataset.messageId;
+                const emoji = emojiOption.dataset.emoji;
+                
+                socket.emit('add_reaction', { messageId: parseInt(messageId), emoji });
+                popup.classList.remove('show');
+                e.stopPropagation();
+                return;
+            }
+
+            const reactionBadge = e.target.closest('.reaction-badge');
+            if (reactionBadge) {
+                const messageId = reactionBadge.dataset.messageId;
+                const emoji = reactionBadge.dataset.emoji;
+                
+                socket.emit('add_reaction', { messageId: parseInt(messageId), emoji });
+                e.stopPropagation();
+                return;
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.emoji-picker-trigger') && !e.target.closest('.emoji-picker-popup')) {
+                document.querySelectorAll('.emoji-picker-popup.show').forEach(p => p.classList.remove('show'));
+            }
+        });
 
         document.getElementById('switchRoomBtn').addEventListener('click', () => { window.location.href = '/'; });
         document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -2266,6 +3933,181 @@
         settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('show'); });
         applySettings(currentSettings);
 
+        // Two-Factor Authentication Management
+        const twoFactorModal = document.getElementById('twoFactorModal');
+        const disable2FAModal = document.getElementById('disable2FAModal');
+
+        async function load2FAStatus() {
+            try {
+                const response = await fetch('/api/auth/2fa/status', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    update2FAStatusUI(data.enabled);
+                }
+            } catch (error) {
+                console.error('Failed to load 2FA status:', error);
+                document.getElementById('twoFactorStatus').textContent = 'Failed to load 2FA status';
+            }
+        }
+
+        function update2FAStatusUI(enabled) {
+            const statusEl = document.getElementById('twoFactorStatus');
+            const setupEl = document.getElementById('twoFactorSetup');
+            const enabledEl = document.getElementById('twoFactorEnabled');
+            
+            if (enabled) {
+                statusEl.textContent = 'Secure your account with time-based codes';
+                setupEl.style.display = 'none';
+                enabledEl.style.display = 'block';
+            } else {
+                statusEl.textContent = 'Add an extra layer of security to your account';
+                setupEl.style.display = 'block';
+                enabledEl.style.display = 'none';
+            }
+        }
+
+        // Setup 2FA button
+        document.getElementById('setup2FABtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/auth/2fa/setup', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('qrCodeImage').src = data.qrCode;
+                    document.getElementById('secretCode').textContent = data.secret;
+                    document.getElementById('verify2FACode').value = '';
+                    document.getElementById('twoFactorError').style.display = 'none';
+                    twoFactorModal.classList.add('show');
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to setup 2FA', 3000);
+                }
+            } catch (error) {
+                console.error('2FA setup error:', error);
+                showToast('Failed to setup 2FA', 3000);
+            }
+        });
+
+        // Close 2FA modal
+        document.getElementById('close2FAModal').addEventListener('click', () => {
+            twoFactorModal.classList.remove('show');
+        });
+        document.getElementById('cancel2FABtn').addEventListener('click', () => {
+            twoFactorModal.classList.remove('show');
+        });
+        twoFactorModal.addEventListener('click', (e) => {
+            if (e.target === twoFactorModal) twoFactorModal.classList.remove('show');
+        });
+
+        // Verify 2FA code
+        document.getElementById('verify2FABtn').addEventListener('click', async () => {
+            const code = document.getElementById('verify2FACode').value.trim();
+            const errorEl = document.getElementById('twoFactorError');
+            
+            if (!code || code.length !== 6) {
+                errorEl.textContent = 'Please enter a valid 6-digit code';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/2fa/verify', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify({ code })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    twoFactorModal.classList.remove('show');
+                    update2FAStatusUI(true);
+                    showToast('Two-factor authentication enabled successfully! 🔐', 3000);
+                } else {
+                    errorEl.textContent = data.error || 'Invalid verification code';
+                    errorEl.style.display = 'block';
+                    document.getElementById('verify2FACode').value = '';
+                }
+            } catch (error) {
+                console.error('2FA verify error:', error);
+                errorEl.textContent = 'Failed to verify code. Please try again.';
+                errorEl.style.display = 'block';
+            }
+        });
+
+        // Disable 2FA button
+        document.getElementById('disable2FABtn').addEventListener('click', () => {
+            document.getElementById('disable2FAPassword').value = '';
+            document.getElementById('disable2FAError').style.display = 'none';
+            disable2FAModal.classList.add('show');
+        });
+
+        // Close disable 2FA modal
+        document.getElementById('closeDisable2FAModal').addEventListener('click', () => {
+            disable2FAModal.classList.remove('show');
+        });
+        document.getElementById('cancelDisable2FABtn').addEventListener('click', () => {
+            disable2FAModal.classList.remove('show');
+        });
+        disable2FAModal.addEventListener('click', (e) => {
+            if (e.target === disable2FAModal) disable2FAModal.classList.remove('show');
+        });
+
+        // Confirm disable 2FA
+        document.getElementById('confirmDisable2FABtn').addEventListener('click', async () => {
+            const password = document.getElementById('disable2FAPassword').value;
+            const errorEl = document.getElementById('disable2FAError');
+            
+            if (!password) {
+                errorEl.textContent = 'Please enter your password';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/2fa/disable', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify({ password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    disable2FAModal.classList.remove('show');
+                    update2FAStatusUI(false);
+                    showToast('Two-factor authentication has been disabled', 3000);
+                } else {
+                    errorEl.textContent = data.error || 'Failed to disable 2FA';
+                    errorEl.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('2FA disable error:', error);
+                errorEl.textContent = 'Failed to disable 2FA. Please try again.';
+                errorEl.style.display = 'block';
+            }
+        });
+
+        // Load 2FA status when settings modal opens
+        const originalSettingsClick = settingsBtn.onclick;
+        settingsBtn.addEventListener('click', () => {
+            load2FAStatus();
+        });
+
         function playNotificationSound() {
             if (!currentSettings.soundNotifications) return;
             try {
@@ -2406,6 +4248,7 @@
                     currentProfile = { displayName: result.user.displayName, avatar: result.user.avatar, bio: result.user.bio || '', status: result.user.status };
                     const updatedUser = { ...currentUser, displayName: result.user.displayName };
                     localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                    socket.emit('status_change', { status: currentProfile.status });
                     showToast('Profile saved!', 2500);
                     setTimeout(() => { profileModal.classList.remove('show'); }, 1000);
                 } else {
@@ -2469,6 +4312,1069 @@
         });
 
         inviteModal.addEventListener('click', (e) => { if (e.target === inviteModal) inviteModal.classList.remove('show'); });
+
+        // ==================== User Blocking & Reporting ====================
+        
+        const userContextMenu = document.getElementById('userContextMenu');
+        const reportModal = document.getElementById('reportModal');
+        let contextMenuTargetUser = null;
+        let blockedUserIds = new Set();
+
+        // Load blocked users
+        async function loadBlockedUsers() {
+            try {
+                const response = await fetch('/api/users/blocked', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    const blockedUsers = await response.json();
+                    blockedUserIds = new Set(blockedUsers.map(u => u.blockedId));
+                    updateBlockedUsersUI(blockedUsers);
+                }
+            } catch (error) {
+                console.error('Failed to load blocked users:', error);
+            }
+        }
+
+        function updateBlockedUsersUI(blockedUsers) {
+            const blockedList = document.getElementById('blockedUsersList');
+            const noBlockedEl = document.getElementById('noBlockedUsers');
+            
+            if (blockedUsers.length === 0) {
+                blockedList.innerHTML = '';
+                noBlockedEl.style.display = 'block';
+            } else {
+                noBlockedEl.style.display = 'none';
+                blockedList.innerHTML = blockedUsers.map(user => `
+                    <div class="blocked-user-item" data-user-id="${user.blockedId}">
+                        <div class="blocked-user-info">
+                            <div class="blocked-user-avatar">${(user.displayName || user.username).charAt(0).toUpperCase()}</div>
+                            <span class="blocked-user-name">${escapeHtml(user.displayName || user.username)}</span>
+                        </div>
+                        <button class="unblock-btn" data-testid="unblock-btn-${user.blockedId}" onclick="unblockUser(${user.blockedId})">Unblock</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function unblockUser(userId) {
+            try {
+                const response = await fetch(`/api/users/${userId}/block`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                if (response.ok) {
+                    blockedUserIds.delete(userId);
+                    showToast('User unblocked', 2500);
+                    loadBlockedUsers();
+                    loadMessages();
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to unblock user', 2500);
+                }
+            } catch (error) {
+                console.error('Unblock error:', error);
+                showToast('Failed to unblock user', 2500);
+            }
+        }
+
+        async function blockUser(userId, username) {
+            try {
+                const response = await fetch(`/api/users/${userId}/block`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    }
+                });
+                if (response.ok) {
+                    blockedUserIds.add(userId);
+                    showToast(`${username} has been blocked`, 2500);
+                    loadBlockedUsers();
+                    loadMessages();
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to block user', 2500);
+                }
+            } catch (error) {
+                console.error('Block error:', error);
+                showToast('Failed to block user', 2500);
+            }
+        }
+
+        // Context menu for users
+        function showUserContextMenu(e, user) {
+            if (user.userId === currentUser.id) return;
+            
+            e.preventDefault();
+            contextMenuTargetUser = user;
+            
+            const blockItem = document.getElementById('contextBlockUser');
+            if (blockedUserIds.has(user.userId)) {
+                blockItem.innerHTML = '<span>✅</span> Unblock User';
+            } else {
+                blockItem.innerHTML = '<span>🚫</span> Block User';
+            }
+            
+            const roleSection = document.getElementById('roleManagementSection');
+            const kickItem = document.getElementById('contextKickUser');
+            const setOwnerItem = document.getElementById('contextSetOwner');
+            const setModeratorItem = document.getElementById('contextSetModerator');
+            
+            const canManageRoles = currentUserRole === 'owner' || currentUserRole === 'moderator';
+            const targetRole = user.role || 'member';
+            
+            if (canManageRoles && targetRole !== 'owner') {
+                roleSection.style.display = 'block';
+                
+                if (currentUserRole === 'owner') {
+                    setOwnerItem.style.display = 'block';
+                    setModeratorItem.style.display = 'block';
+                } else {
+                    setOwnerItem.style.display = 'none';
+                    setModeratorItem.style.display = 'none';
+                }
+                
+                const canKick = currentUserRole === 'owner' || 
+                    (currentUserRole === 'moderator' && targetRole !== 'moderator');
+                kickItem.style.display = canKick ? 'block' : 'none';
+            } else {
+                roleSection.style.display = 'none';
+            }
+            
+            userContextMenu.style.display = 'block';
+            userContextMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 180)}px`;
+            userContextMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 150)}px`;
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!userContextMenu.contains(e.target)) {
+                userContextMenu.style.display = 'none';
+            }
+        });
+
+        document.getElementById('contextBlockUser').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            
+            if (blockedUserIds.has(contextMenuTargetUser.userId)) {
+                unblockUser(contextMenuTargetUser.userId);
+            } else {
+                blockUser(contextMenuTargetUser.userId, contextMenuTargetUser.displayName || contextMenuTargetUser.username);
+            }
+            userContextMenu.style.display = 'none';
+        });
+
+        document.getElementById('contextReportUser').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            
+            document.getElementById('reportUsername').textContent = contextMenuTargetUser.displayName || contextMenuTargetUser.username;
+            document.getElementById('reportReason').value = '';
+            document.getElementById('reportError').style.display = 'none';
+            reportModal.classList.add('show');
+            userContextMenu.style.display = 'none';
+        });
+
+        // Report modal handlers
+        document.getElementById('closeReportModal').addEventListener('click', () => {
+            reportModal.classList.remove('show');
+        });
+        document.getElementById('cancelReportBtn').addEventListener('click', () => {
+            reportModal.classList.remove('show');
+        });
+        reportModal.addEventListener('click', (e) => {
+            if (e.target === reportModal) reportModal.classList.remove('show');
+        });
+
+        document.getElementById('submitReportBtn').addEventListener('click', async () => {
+            const reason = document.getElementById('reportReason').value.trim();
+            const errorEl = document.getElementById('reportError');
+            
+            if (!reason) {
+                errorEl.textContent = 'Please provide a reason for the report';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            if (!contextMenuTargetUser) return;
+
+            try {
+                const submitBtn = document.getElementById('submitReportBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                const response = await fetch(`/api/users/${contextMenuTargetUser.userId}/report`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}` 
+                    },
+                    body: JSON.stringify({ reason })
+                });
+
+                if (response.ok) {
+                    showToast('Report submitted. Thank you for helping keep our community safe.', 3000);
+                    reportModal.classList.remove('show');
+                } else {
+                    const error = await response.json();
+                    errorEl.textContent = error.error || 'Failed to submit report';
+                    errorEl.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Report error:', error);
+                errorEl.textContent = 'Failed to submit report';
+                errorEl.style.display = 'block';
+            } finally {
+                const submitBtn = document.getElementById('submitReportBtn');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚨 Submit Report';
+            }
+        });
+
+        async function changeUserRole(userId, role) {
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/members/${userId}/role`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ role })
+                });
+
+                if (response.ok) {
+                    showToast(`User role changed to ${role}`, 2500);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to change role', 2500);
+                }
+            } catch (error) {
+                console.error('Change role error:', error);
+                showToast('Failed to change role', 2500);
+            }
+            userContextMenu.style.display = 'none';
+        }
+
+        async function kickUser(userId) {
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/members/${userId}/kick`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    showToast('User has been kicked from the room', 2500);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to kick user', 2500);
+                }
+            } catch (error) {
+                console.error('Kick error:', error);
+                showToast('Failed to kick user', 2500);
+            }
+            userContextMenu.style.display = 'none';
+        }
+
+        document.getElementById('contextSetOwner').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            changeUserRole(contextMenuTargetUser.userId, 'owner');
+        });
+
+        document.getElementById('contextSetModerator').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            changeUserRole(contextMenuTargetUser.userId, 'moderator');
+        });
+
+        document.getElementById('contextSetMember').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            changeUserRole(contextMenuTargetUser.userId, 'member');
+        });
+
+        document.getElementById('contextKickUser').addEventListener('click', () => {
+            if (!contextMenuTargetUser) return;
+            kickUser(contextMenuTargetUser.userId);
+        });
+
+        socket.on('role_changed', (data) => {
+            const user = roomUsers.find(u => u.userId === data.userId);
+            if (user) {
+                user.role = data.role;
+                updateUsersList(roomUsers);
+            }
+            if (data.userId === currentUser.id) {
+                currentUserRole = data.role;
+            }
+        });
+
+        socket.on('member_kicked', (data) => {
+            if (data.userId === currentUser.id) {
+                showToast('You have been kicked from this room', 3000);
+                setTimeout(() => {
+                    window.location.href = '/dashboard.html';
+                }, 2000);
+            } else {
+                roomUsers = roomUsers.filter(u => u.userId !== data.userId);
+                updateUsersList(roomUsers);
+                addSystemMessage('A member was removed from the room');
+            }
+        });
+
+        socket.on('room_deleted', (data) => {
+            if (data.roomId === currentRoom.id) {
+                showToast('This room has been deleted', 3000);
+                setTimeout(() => {
+                    window.location.href = '/dashboard.html';
+                }, 2000);
+            }
+        });
+
+        // Modify updateUsersList to add context menu
+        const originalUpdateUsersList = updateUsersList;
+        updateUsersList = function(users) {
+            originalUpdateUsersList(users);
+            
+            document.querySelectorAll('.user-item').forEach(item => {
+                const username = item.dataset.username;
+                const user = users.find(u => u.username.toLowerCase() === username);
+                if (user && user.userId !== currentUser.id) {
+                    item.addEventListener('contextmenu', (e) => {
+                        showUserContextMenu(e, user);
+                    });
+                    item.addEventListener('click', (e) => {
+                        if (e.detail === 2) {
+                            showUserContextMenu(e, user);
+                        }
+                    });
+                }
+            });
+        };
+
+        // Load blocked users when settings modal opens
+        settingsBtn.addEventListener('click', () => {
+            loadBlockedUsers();
+        });
+
+        // Initial load of blocked users
+        loadBlockedUsers();
+
+        // Make unblockUser globally available
+        window.unblockUser = unblockUser;
+
+        // ==================== File Upload Functionality ====================
+        const fileInput = document.getElementById('fileInput');
+        const fileUploadBtn = document.getElementById('fileUploadBtn');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const filePreview = document.getElementById('filePreview');
+        const cancelFileUpload = document.getElementById('cancelFileUpload');
+        const uploadProgressContainer = document.getElementById('uploadProgressContainer');
+        const uploadProgressFill = document.getElementById('uploadProgressFill');
+        const uploadProgressText = document.getElementById('uploadProgressText');
+        const uploadProgressPercent = document.getElementById('uploadProgressPercent');
+
+        let selectedFile = null;
+        let uploadedFileData = null;
+
+        fileUploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('File size must be less than 10MB', 3000);
+                fileInput.value = '';
+                return;
+            }
+
+            selectedFile = file;
+            showFilePreview(file);
+        });
+
+        function showFilePreview(file) {
+            const isImage = file.type.startsWith('image/');
+            const icon = getFileIcon(file.name);
+            const sizeText = formatFileSize(file.size);
+
+            if (isImage) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    filePreview.innerHTML = `
+                        <img src="${e.target.result}" class="file-preview-image" alt="${escapeHtml(file.name)}">
+                        <div class="file-preview-info">
+                            <div class="file-preview-name">${escapeHtml(file.name)}</div>
+                            <div class="file-preview-size">${sizeText}</div>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                filePreview.innerHTML = `
+                    <div class="file-preview-icon">${icon}</div>
+                    <div class="file-preview-info">
+                        <div class="file-preview-name">${escapeHtml(file.name)}</div>
+                        <div class="file-preview-size">${sizeText}</div>
+                    </div>
+                `;
+            }
+
+            filePreviewContainer.classList.add('show');
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const iconMap = {
+                'pdf': '📄',
+                'doc': '📝',
+                'docx': '📝',
+                'xls': '📊',
+                'xlsx': '📊',
+                'ppt': '📽️',
+                'pptx': '📽️',
+                'txt': '📃',
+                'csv': '📊',
+                'zip': '🗜️',
+                'rar': '🗜️'
+            };
+            return iconMap[ext] || '📁';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        cancelFileUpload.addEventListener('click', () => {
+            selectedFile = null;
+            uploadedFileData = null;
+            fileInput.value = '';
+            filePreviewContainer.classList.remove('show');
+            uploadProgressContainer.classList.remove('show');
+        });
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                
+                xhr.upload.addEventListener('progress', (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        uploadProgressFill.style.width = percent + '%';
+                        uploadProgressPercent.textContent = percent + '%';
+                    }
+                });
+
+                xhr.addEventListener('load', () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            resolve(response);
+                        } catch (e) {
+                            reject(new Error('Invalid response'));
+                        }
+                    } else {
+                        try {
+                            const error = JSON.parse(xhr.responseText);
+                            reject(new Error(error.error || 'Upload failed'));
+                        } catch (e) {
+                            reject(new Error('Upload failed'));
+                        }
+                    }
+                });
+
+                xhr.addEventListener('error', () => {
+                    reject(new Error('Network error'));
+                });
+
+                xhr.open('POST', `/api/rooms/${currentRoom.id}/upload`);
+                xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
+                xhr.send(formData);
+            });
+        }
+
+        // Override the sendMessage function to handle file uploads
+        const originalSendMessage = sendMessage;
+        sendMessage = async function() {
+            const message = messageInput.value.trim();
+            
+            if (!message && !selectedFile) return;
+
+            if (selectedFile) {
+                try {
+                    uploadProgressContainer.classList.add('show');
+                    filePreviewContainer.classList.remove('show');
+                    uploadProgressFill.style.width = '0%';
+                    uploadProgressPercent.textContent = '0%';
+                    uploadProgressText.textContent = 'Uploading...';
+
+                    const fileData = await uploadFile(selectedFile);
+                    
+                    uploadProgressText.textContent = 'Upload complete!';
+                    
+                    setTimeout(() => {
+                        uploadProgressContainer.classList.remove('show');
+                    }, 500);
+
+                    socket.emit('send_message', {
+                        message: message,
+                        fileUrl: fileData.fileUrl,
+                        fileType: fileData.fileType,
+                        fileName: fileData.fileName
+                    });
+
+                    selectedFile = null;
+                    fileInput.value = '';
+                    messageInput.value = '';
+                    
+                    if (isTyping) {
+                        isTyping = false;
+                        socket.emit('user_stopped_typing', {});
+                    }
+                } catch (error) {
+                    console.error('File upload error:', error);
+                    showToast(error.message || 'Failed to upload file', 3000);
+                    uploadProgressContainer.classList.remove('show');
+                    filePreviewContainer.classList.add('show');
+                }
+            } else {
+                socket.emit('send_message', { message });
+                messageInput.value = '';
+                
+                if (isTyping) {
+                    isTyping = false;
+                    socket.emit('user_stopped_typing', {});
+                }
+            }
+        };
+
+        // Image lightbox functionality
+        function openLightbox(imageSrc) {
+            let lightbox = document.getElementById('imageLightbox');
+            if (!lightbox) {
+                lightbox = document.createElement('div');
+                lightbox.id = 'imageLightbox';
+                lightbox.className = 'image-lightbox';
+                lightbox.innerHTML = `
+                    <button class="lightbox-close">&times;</button>
+                    <img src="" alt="Full size image">
+                `;
+                document.body.appendChild(lightbox);
+
+                lightbox.addEventListener('click', (e) => {
+                    if (e.target === lightbox || e.target.classList.contains('lightbox-close')) {
+                        lightbox.classList.remove('show');
+                    }
+                });
+            }
+
+            lightbox.querySelector('img').src = imageSrc;
+            lightbox.classList.add('show');
+        }
+
+        // Update messagesContainer click handler for image lightbox
+        messagesContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('message-image')) {
+                openLightbox(e.target.src);
+            }
+        });
+
+        // ==================== Message Search Functionality ====================
+        const searchBtn = document.getElementById('searchBtn');
+        const searchModal = document.getElementById('searchModal');
+        const searchOverlay = document.getElementById('searchOverlay');
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const searchResultsCount = document.getElementById('searchResultsCount');
+        const closeSearchModal = document.getElementById('closeSearchModal');
+
+        let searchDebounceTimer = null;
+        let currentSearchQuery = '';
+
+        function openSearchModal() {
+            searchModal.classList.add('show');
+            searchOverlay.classList.add('show');
+            searchInput.focus();
+        }
+
+        function closeSearchModalFn() {
+            searchModal.classList.remove('show');
+            searchOverlay.classList.remove('show');
+            searchInput.value = '';
+            currentSearchQuery = '';
+            searchResultsCount.style.display = 'none';
+            searchResults.innerHTML = `
+                <div class="search-status">
+                    <div class="search-status-icon">🔍</div>
+                    <div>Enter a search term to find messages</div>
+                </div>
+            `;
+        }
+
+        searchBtn.addEventListener('click', openSearchModal);
+        closeSearchModal.addEventListener('click', closeSearchModalFn);
+        searchOverlay.addEventListener('click', closeSearchModalFn);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchModal.classList.contains('show')) {
+                closeSearchModalFn();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f' && currentRoom) {
+                e.preventDefault();
+                openSearchModal();
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            
+            if (searchDebounceTimer) {
+                clearTimeout(searchDebounceTimer);
+            }
+
+            if (query.length === 0) {
+                currentSearchQuery = '';
+                searchResultsCount.style.display = 'none';
+                searchResults.innerHTML = `
+                    <div class="search-status">
+                        <div class="search-status-icon">🔍</div>
+                        <div>Enter a search term to find messages</div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (query.length < 2) {
+                searchResults.innerHTML = `
+                    <div class="search-status">
+                        <div class="search-status-icon">✏️</div>
+                        <div>Type at least 2 characters to search</div>
+                    </div>
+                `;
+                return;
+            }
+
+            searchResults.innerHTML = `
+                <div class="search-loading">
+                    <div class="search-loading-spinner"></div>
+                </div>
+            `;
+
+            searchDebounceTimer = setTimeout(() => {
+                performSearch(query);
+            }, 300);
+        });
+
+        async function performSearch(query) {
+            if (!currentRoom) return;
+            
+            currentSearchQuery = query;
+
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/messages/search?q=${encodeURIComponent(query)}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Search failed');
+                }
+
+                const results = await response.json();
+                displaySearchResults(results, query);
+            } catch (error) {
+                console.error('Search error:', error);
+                searchResultsCount.style.display = 'none';
+                searchResults.innerHTML = `
+                    <div class="search-status">
+                        <div class="search-status-icon">❌</div>
+                        <div>Failed to search messages. Please try again.</div>
+                    </div>
+                `;
+            }
+        }
+
+        function displaySearchResults(results, query) {
+            if (results.length === 0) {
+                searchResultsCount.style.display = 'none';
+                searchResults.innerHTML = `
+                    <div class="search-status">
+                        <div class="search-status-icon">🔍</div>
+                        <div>No messages found for "${escapeHtml(query)}"</div>
+                    </div>
+                `;
+                return;
+            }
+
+            searchResultsCount.textContent = `${results.length} result${results.length !== 1 ? 's' : ''} found`;
+            searchResultsCount.style.display = 'block';
+
+            searchResults.innerHTML = results.map(msg => {
+                const displayName = msg.displayName || msg.username;
+                const time = formatSearchTime(msg.timestamp);
+                const highlightedContent = highlightSearchTerm(escapeHtml(msg.content), query);
+                const preview = truncateContent(highlightedContent, 150);
+
+                return `
+                    <div class="search-result-item" data-message-id="${msg.id}" data-testid="search-result-${msg.id}">
+                        <div class="search-result-header">
+                            <span class="search-result-username">${escapeHtml(displayName)}</span>
+                            <span class="search-result-time">${time}</span>
+                        </div>
+                        <div class="search-result-content">${preview}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.search-result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const messageId = item.dataset.messageId;
+                    scrollToMessage(messageId);
+                });
+            });
+        }
+
+        function highlightSearchTerm(text, query) {
+            if (!query) return text;
+            const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escapedQuery})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function truncateContent(content, maxLength) {
+            if (content.length <= maxLength) return content;
+            
+            const highlightIndex = content.indexOf('<span class="highlight">');
+            if (highlightIndex === -1) {
+                return content.substring(0, maxLength) + '...';
+            }
+
+            const start = Math.max(0, highlightIndex - 50);
+            let truncated = content.substring(start, start + maxLength);
+            
+            if (start > 0) truncated = '...' + truncated;
+            if (start + maxLength < content.length) truncated += '...';
+            
+            return truncated;
+        }
+
+        function formatSearchTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } else if (days === 1) {
+                return 'Yesterday';
+            } else if (days < 7) {
+                return date.toLocaleDateString([], { weekday: 'short' });
+            } else {
+                return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+            }
+        }
+
+        function scrollToMessage(messageId) {
+            closeSearchModalFn();
+            
+            const messageEl = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (messageEl) {
+                messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                messageEl.classList.add('message-highlighted');
+                setTimeout(() => {
+                    messageEl.classList.remove('message-highlighted');
+                }, 2000);
+            } else {
+                showToast('Message not loaded in current view', 2000);
+            }
+        }
+
+        // ==================== Message Pinning Functionality ====================
+        const pinnedMessagesSection = document.getElementById('pinnedMessagesSection');
+        const pinnedMessagesHeader = document.getElementById('pinnedMessagesHeader');
+        const pinnedMessagesContent = document.getElementById('pinnedMessagesContent');
+        const pinnedCountEl = document.getElementById('pinnedCount');
+        let pinnedMessages = [];
+
+        pinnedMessagesHeader.addEventListener('click', () => {
+            pinnedMessagesSection.classList.toggle('collapsed');
+        });
+
+        async function loadPinnedMessages() {
+            if (!currentRoom || !currentRoom.id) return;
+            
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/messages/pinned`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    pinnedMessages = await response.json();
+                    updatePinnedMessagesUI();
+                }
+            } catch (error) {
+                console.error('Failed to load pinned messages:', error);
+            }
+        }
+
+        function updatePinnedMessagesUI() {
+            if (pinnedMessages.length === 0) {
+                pinnedMessagesSection.style.display = 'none';
+                return;
+            }
+
+            pinnedMessagesSection.style.display = 'block';
+            pinnedCountEl.textContent = pinnedMessages.length;
+
+            pinnedMessagesContent.innerHTML = pinnedMessages.map(msg => {
+                const displayName = msg.displayName || msg.username;
+                const letter = (displayName || 'U').charAt(0).toUpperCase();
+                const time = formatSearchTime(msg.timestamp);
+                const content = parseMessageContent(msg.content).textContent || 'Attachment';
+
+                return `
+                    <div class="pinned-message-item" data-message-id="${msg.id}" data-testid="pinned-message-${msg.id}">
+                        <div class="pinned-message-avatar">${letter}</div>
+                        <div class="pinned-message-body">
+                            <div class="pinned-message-header">
+                                <span class="pinned-message-username">${escapeHtml(displayName)}</span>
+                                <span class="pinned-message-time">${time}</span>
+                            </div>
+                            <div class="pinned-message-text">${escapeHtml(content)}</div>
+                        </div>
+                        <button class="pinned-message-unpin" data-message-id="${msg.id}" data-testid="unpin-btn-${msg.id}">Unpin</button>
+                    </div>
+                `;
+            }).join('');
+
+            pinnedMessagesContent.querySelectorAll('.pinned-message-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('pinned-message-unpin')) {
+                        scrollToPinnedMessage(item.dataset.messageId);
+                    }
+                });
+            });
+
+            pinnedMessagesContent.querySelectorAll('.pinned-message-unpin').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    unpinMessage(parseInt(btn.dataset.messageId));
+                });
+            });
+        }
+
+        function scrollToPinnedMessage(messageId) {
+            const messageEl = document.querySelector(`.message[data-message-id="${messageId}"]`);
+            if (messageEl) {
+                messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                messageEl.classList.add('message-highlighted');
+                setTimeout(() => {
+                    messageEl.classList.remove('message-highlighted');
+                }, 2000);
+            }
+        }
+
+        async function pinMessage(messageId) {
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/messages/${messageId}/pin`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    showToast('Message pinned 📌', 2000);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to pin message', 2500);
+                }
+            } catch (error) {
+                console.error('Pin message error:', error);
+                showToast('Failed to pin message', 2500);
+            }
+        }
+
+        async function unpinMessage(messageId) {
+            try {
+                const response = await fetch(`/api/rooms/${currentRoom.id}/messages/${messageId}/pin`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    showToast('Message unpinned', 2000);
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to unpin message', 2500);
+                }
+            } catch (error) {
+                console.error('Unpin message error:', error);
+                showToast('Failed to unpin message', 2500);
+            }
+        }
+
+        socket.on('message_pinned', (data) => {
+            const existingIndex = pinnedMessages.findIndex(m => m.id === data.id);
+            if (existingIndex === -1) {
+                pinnedMessages.unshift(data);
+                updatePinnedMessagesUI();
+            }
+
+            const messageEl = document.querySelector(`.message[data-message-id="${data.id}"]`);
+            if (messageEl) {
+                updateMessagePinUI(messageEl, true);
+            }
+        });
+
+        socket.on('message_unpinned', (data) => {
+            pinnedMessages = pinnedMessages.filter(m => m.id !== data.messageId);
+            updatePinnedMessagesUI();
+
+            const messageEl = document.querySelector(`.message[data-message-id="${data.messageId}"]`);
+            if (messageEl) {
+                updateMessagePinUI(messageEl, false);
+            }
+        });
+
+        function updateMessagePinUI(messageEl, isPinned) {
+            const pinIndicator = messageEl.querySelector('.message-pin-indicator');
+            const pinBtn = messageEl.querySelector('.pin-action-btn');
+            
+            if (isPinned) {
+                if (!pinIndicator) {
+                    const wrapper = messageEl.querySelector('.message-wrapper');
+                    if (wrapper) {
+                        wrapper.insertAdjacentHTML('afterend', `
+                            <div class="message-pin-indicator">
+                                <span class="pin-icon">📌</span>
+                                <span>Pinned message</span>
+                            </div>
+                        `);
+                    }
+                }
+                if (pinBtn) {
+                    pinBtn.classList.add('pinned');
+                    pinBtn.title = 'Unpin message';
+                }
+            } else {
+                if (pinIndicator) {
+                    pinIndicator.remove();
+                }
+                if (pinBtn) {
+                    pinBtn.classList.remove('pinned');
+                    pinBtn.title = 'Pin message';
+                }
+            }
+        }
+
+        messagesContainer.addEventListener('click', (e) => {
+            const pinBtn = e.target.closest('.pin-action-btn');
+            if (pinBtn) {
+                e.stopPropagation();
+                const messageId = parseInt(pinBtn.dataset.messageId);
+                const isPinned = pinBtn.classList.contains('pinned');
+                
+                if (isPinned) {
+                    unpinMessage(messageId);
+                } else {
+                    pinMessage(messageId);
+                }
+            }
+        });
+
+        const originalAddMessageFn = addMessage;
+        addMessage = function(data, animate = true) {
+            const isOwn = data.username === currentUser.username;
+            if (!isOwn) playNotificationSound();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message${isOwn ? ' own' : ''}`;
+            if (data.id) messageDiv.dataset.messageId = data.id;
+            if (!animate) messageDiv.style.animation = 'none';
+
+            const { innerContent, statusClass } = createAvatarContent(data.username, data.avatar, data.status || 'online');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const hasReceipts = data.readReceipts && data.readReceipts.length > 0;
+            const readReceiptHtml = isOwn ? `
+                <div class="read-receipt${hasReceipts ? ' read' : ''}" data-message-id="${data.id || ''}">
+                    <span class="read-receipt-icon">
+                        <span class="checkmark ${hasReceipts ? 'double' : 'single'}">✓</span>
+                        ${hasReceipts ? '<span class="checkmark double">✓</span>' : ''}
+                    </span>
+                    <span class="read-receipt-text">${hasReceipts ? 'Seen' : 'Sent'}</span>
+                </div>
+            ` : '';
+
+            const reactionsHtml = createReactionsHtml(data.reactions, data.id);
+            const emojiPickerHtml = data.id ? `
+                <div class="emoji-picker-trigger" data-message-id="${data.id}">😊</div>
+                <div class="emoji-picker-popup" data-message-id="${data.id}">
+                    ${REACTION_EMOJIS.map(e => `<span class="emoji-option" data-emoji="${e}">${e}</span>`).join('')}
+                </div>
+            ` : '';
+
+            const isPinned = pinnedMessages.some(m => m.id === data.id);
+            const pinIndicatorHtml = isPinned ? `
+                <div class="message-pin-indicator">
+                    <span class="pin-icon">📌</span>
+                    <span>Pinned message</span>
+                </div>
+            ` : '';
+
+            const pinButtonHtml = data.id ? `
+                <div class="message-actions">
+                    <button class="message-action-btn pin-action-btn${isPinned ? ' pinned' : ''}" 
+                            data-message-id="${data.id}" 
+                            data-testid="pin-btn-${data.id}"
+                            title="${isPinned ? 'Unpin message' : 'Pin message'}">📌</button>
+                </div>
+            ` : '';
+
+            const { textContent, fileAttachment } = parseMessageContent(data.message);
+            const textHtml = textContent ? `<div class="message-bubble">${escapeHtml(textContent)}</div>` : '';
+            const fileHtml = fileAttachment ? renderFileAttachment(fileAttachment) : '';
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">
+                    <div class="avatar-inner">${innerContent}</div>
+                    <span class="avatar-status ${statusClass}"></span>
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-username">${escapeHtml(data.displayName || data.username)}</span>
+                        <span class="message-time">${time}</span>
+                    </div>
+                    <div class="message-wrapper">
+                        ${pinButtonHtml}
+                        ${textHtml}
+                        ${fileHtml}
+                        ${emojiPickerHtml}
+                    </div>
+                    ${reactionsHtml}
+                    ${pinIndicatorHtml}
+                    ${readReceiptHtml}
+                </div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            
+            if (currentSettings.autoScroll) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            if (!isOwn && data.id) {
+                markMessagesAsRead([data.id]);
+            }
+        };
+
+        loadPinnedMessages();
     </script>
 </body>
 </html>

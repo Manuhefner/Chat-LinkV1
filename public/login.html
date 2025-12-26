@@ -1015,6 +1015,11 @@
                         <label class="form-label">Password</label>
                         <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
                     </div>
+                    <div class="form-group hidden" id="twoFactorGroup">
+                        <label class="form-label">Two-Factor Authentication Code</label>
+                        <input type="text" class="form-input" id="twoFactorCode" placeholder="Enter 6-digit code from your authenticator app" maxlength="6" pattern="[0-9]*" inputmode="numeric" autocomplete="one-time-code" style="text-align: center; letter-spacing: 8px; font-size: 20px; font-weight: bold;">
+                        <small style="color: rgba(255,255,255,0.6); display: block; margin-top: 8px; text-align: center;">Open your authenticator app to get the code</small>
+                    </div>
                     <button class="submit-btn" id="loginBtn">Login to Account</button>
                 </div>
 
@@ -1297,14 +1302,25 @@
             document.getElementById('successMessage').style.display = 'none';
         }
 
+        // 2FA state tracking
+        let requires2FA = false;
+
         // Login
         document.getElementById('loginBtn').addEventListener('click', async () => {
             const loginBtn = document.getElementById('loginBtn');
             const username = document.getElementById('loginUsername').value.trim();
             const password = document.getElementById('loginPassword').value;
+            const twoFactorCode = document.getElementById('twoFactorCode').value.trim();
+            const twoFactorGroup = document.getElementById('twoFactorGroup');
 
             if (!username || !password) {
                 showError('Please enter username and password');
+                return;
+            }
+
+            if (requires2FA && !twoFactorCode) {
+                showError('Please enter your 2FA code');
+                document.getElementById('twoFactorCode').focus();
                 return;
             }
 
@@ -1314,13 +1330,29 @@
             loginBtn.innerHTML = '<div class="loader-spinner"></div> Logging in...';
 
             try {
+                const requestBody = { username, password };
+                if (twoFactorCode) {
+                    requestBody.twoFactorCode = twoFactorCode;
+                }
+
                 const response = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify(requestBody)
                 });
 
                 const data = await response.json();
+
+                if (response.ok && data.requires2FA) {
+                    requires2FA = true;
+                    twoFactorGroup.classList.remove('hidden');
+                    document.getElementById('twoFactorCode').focus();
+                    showSuccess('Two-factor authentication required. Please enter your code.');
+                    loginBtn.disabled = false;
+                    loginBtn.classList.remove('loading');
+                    loginBtn.textContent = 'Verify & Login';
+                    return;
+                }
 
                 if (response.ok && data.success) {
                     authToken = data.token;
@@ -1339,13 +1371,17 @@
                     showError(data.error || 'Login failed');
                     loginBtn.disabled = false;
                     loginBtn.classList.remove('loading');
-                    loginBtn.textContent = originalText;
+                    loginBtn.textContent = requires2FA ? 'Verify & Login' : originalText;
+                    if (requires2FA) {
+                        document.getElementById('twoFactorCode').value = '';
+                        document.getElementById('twoFactorCode').focus();
+                    }
                 }
             } catch (error) {
                 showError('Connection error. Please try again.');
                 loginBtn.disabled = false;
                 loginBtn.classList.remove('loading');
-                loginBtn.textContent = originalText;
+                loginBtn.textContent = requires2FA ? 'Verify & Login' : originalText;
             }
         });
 
